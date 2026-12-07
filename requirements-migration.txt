@@ -1,0 +1,2 @@
+oracledb>=3.4,<5
+PyMySQL>=1.1.1,<2

@@ -1,0 +1,55 @@
+"""Opt-in destructive-to-EMPTY-lab-target integration test. Never enabled by default.
+Source fixtures must already exist; this test does not provision or clean databases.
+"""
+from contextlib import contextmanager
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import migration_core as m
+import reliable_migration as r
+
+
+@unittest.skipUnless(os.environ.get('MIGRATOR_LAB') == 'I_ACCEPT_LAB_WRITES',
+                     'Oracle/MySQL lab not explicitly configured; integration NOT executed')
+class LiveIntegration(unittest.TestCase):
+    def test_disconnect_resume_and_validate_real_engines(self):
+        owner = os.environ['MIGRATOR_LAB_OWNER']
+        tables = os.environ['MIGRATOR_LAB_TABLES']
+        target_schema = os.environ['MYSQL_DATABASE']
+        self.assertTrue(target_schema.lower().startswith('migrator_lab'), 'Use a dedicated migrator_lab* database')
+        with tempfile.TemporaryDirectory() as tmp:
+            common = ['--work-dir', tmp]
+            self.assertEqual(m.main(['assess', '--owner', owner, '--tables', tables, '--profile'] + common), 0)
+            self.assertEqual(m.main(['plan'] + common), 0)
+            self.assertEqual(m.main(['generate'] + common), 0)
+            original = r.copy_table
+            injected = [False]
+            def interrupt(*args):
+                args = list(args)
+                normal_event = args[-1]
+                def event(kind, table, **fields):
+                    normal_event(kind, table, **fields)
+                    if kind == 'chunk_committed' and not injected[0]:
+                        injected[0] = True
+                        raise ConnectionError('Injected interruption after durable chunk')
+                args[-1] = event
+                return original(*args)
+            with patch.object(r, 'copy_table', side_effect=interrupt):
+                self.assertEqual(m.main(['run', '--offline-confirmed', '--batch-size', '2'] + common), 1)
+            first = json.loads((Path(tmp) / 'run.json').read_text())
+            self.assertTrue(injected[0], 'Fixture requires a numeric PK and at least one row')
+            self.assertEqual(m.main(['run', '--resume', '--offline-confirmed', '--batch-size', '2'] + common), 0)
+            final = json.loads((Path(tmp) / 'run.json').read_text())
+            self.assertEqual(first['snapshot_scn'], final['snapshot_scn'])
+            self.assertEqual(m.main(['validate'] + common), 0)
+            validation = json.loads((Path(tmp) / 'validation.json').read_text())
+            self.assertTrue(validation['pass'])
+            # The lab target is intentionally left intact for human verification.
+
+
+if __name__ == '__main__':
+    unittest.main()

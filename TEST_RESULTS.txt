@@ -1,0 +1,88 @@
+test_digest_mismatch_rolls_back (test_migration.MigrationTests.test_digest_mismatch_rolls_back) ... ok
+test_dry_run_does_not_write_or_connect (test_migration.MigrationTests.test_dry_run_does_not_write_or_connect) ... ok
+test_failed_assessment_invalidates_old_success_without_leaking_driver_error (test_migration.MigrationTests.test_failed_assessment_invalidates_old_success_without_leaking_driver_error) ... Falha: Conferir conectividade, permiss�es e relat�rios; valores de dados e mensagens brutas foram omitidos.
+ok
+test_failed_batch_rolls_back_and_never_commits (test_migration.MigrationTests.test_failed_batch_rolls_back_and_never_commits) ... ok
+test_identifiers_cannot_inject_sql (test_migration.MigrationTests.test_identifiers_cannot_inject_sql) ... ok
+test_multiset_digest_preserves_duplicates_and_precision (test_migration.MigrationTests.test_multiset_digest_preserves_duplicates_and_precision) ... ok
+test_nullable_is_not_inverted_and_no_drop (test_migration.MigrationTests.test_nullable_is_not_inverted_and_no_drop) ... ok
+test_number_precision_and_oracle_date_time_preserved (test_migration.MigrationTests.test_number_precision_and_oracle_date_time_preserved) ... ok
+test_plan_blocks_existing_tables_and_unsupported_objects (test_migration.MigrationTests.test_plan_blocks_existing_tables_and_unsupported_objects) ... ok
+test_success_commits_only_after_matching_content (test_migration.MigrationTests.test_success_commits_only_after_matching_content) ... ok
+test_unknown_assessment_and_stale_plan_rejected (test_migration.MigrationTests.test_unknown_assessment_and_stale_plan_rejected) ... ok
+test_advisory_lock_is_released_after_error (test_reliability.PlannerTests.test_advisory_lock_is_released_after_error) ... ok
+test_capacity_is_explicit_estimate_and_insufficient_space_blocks (test_reliability.PlannerTests.test_capacity_is_explicit_estimate_and_insufficient_space_blocks) ... ok
+test_endpoint_change_is_blocked_even_with_same_schema_and_version (test_reliability.PlannerTests.test_endpoint_change_is_blocked_even_with_same_schema_and_version) ... ok
+test_limits_are_by_bytes_not_only_rows (test_reliability.PlannerTests.test_limits_are_by_bytes_not_only_rows) ... ok
+test_pk_index_name_can_differ_from_constraint (test_reliability.PlannerTests.test_pk_index_name_can_differ_from_constraint) ... ok
+test_simple_defaults_are_converted_without_executing_expressions (test_reliability.PlannerTests.test_simple_defaults_are_converted_without_executing_expressions) ... ok
+test_snapshot_error_is_actionable_without_raw_message (test_reliability.PlannerTests.test_snapshot_error_is_actionable_without_raw_message) ... ok
+test_stats_change_does_not_masquerade_as_schema_change (test_reliability.PlannerTests.test_stats_change_does_not_masquerade_as_schema_change) ... ok
+test_unique_index_and_foreign_keys_are_staged_after_data (test_reliability.PlannerTests.test_unique_index_and_foreign_keys_are_staged_after_data) ... ok
+test_workspace_lock_blocks_second_writer_and_releases (test_reliability.PlannerTests.test_workspace_lock_blocks_second_writer_and_releases) ... ok
+test_checkpoint_failure_before_commit_rolls_back_rows_too (test_reliability.ReliableTests.test_checkpoint_failure_before_commit_rolls_back_rows_too) ... ok
+test_creating_with_ambiguous_ddl_never_blindly_retries (test_reliability.ReliableTests.test_creating_with_ambiguous_ddl_never_blindly_retries) ... ok
+test_no_numeric_key_rolls_back_whole_table_on_failure (test_reliability.ReliableTests.test_no_numeric_key_rolls_back_whole_table_on_failure) ... ok
+test_orchestrator_failure_resume_and_validation_reports (test_reliability.ReliableTests.test_orchestrator_failure_resume_and_validation_reports) ... ok
+test_schema_operation_with_uncertain_ddl_blocks_reexecution (test_reliability.ReliableTests.test_schema_operation_with_uncertain_ddl_blocks_reexecution) ... ok
+test_source_disconnect_resumes_at_durable_key_same_scn_no_duplicates (test_reliability.ReliableTests.test_source_disconnect_resumes_at_durable_key_same_scn_no_duplicates) ... ok
+test_target_tampering_blocks_resume_before_inserting (test_reliability.ReliableTests.test_target_tampering_blocks_resume_before_inserting) ... ok
+test_unknown_commit_outcome_reconciles_destination_journal (test_reliability.ReliableTests.test_unknown_commit_outcome_reconciles_destination_journal) ... ok
+test_validation_rejects_different_server_before_reading_data (test_reliability.ReliableTests.test_validation_rejects_different_server_before_reading_data) ... ok
+test_disconnect_resume_and_validate_real_engines (test_integration.LiveIntegration.test_disconnect_resume_and_validate_real_engines) ... skipped 'Oracle/MySQL lab not explicitly configured; integration NOT executed'
+
+----------------------------------------------------------------------
+Ran 31 tests in 0.231s
+
+OK (skipped=1)
+Assessment somente leitura de origem e destino; nenhum arquivo ou conex�o criado em dry-run.
+{
+  "format": 1,
+  "assessment_hash": "b0e10b60e5ef47174dfad675c53ebf040cb683d4618fbf44254d85805b0b7a3a",
+  "strategy": "offline-stream-batches",
+  "tablespace_policy": "flatten",
+  "ready": true,
+  "blockers": [],
+  "tables": [
+    "ITEMS"
+  ],
+  "warnings": [
+    "Sem PK num�rica simples, a tabela usa transa��o integral e s� retoma entre tabelas.",
+    "Capacidade estimada exige confer�ncia do espa�o livre no host de destino."
+  ]
+}
+CREATE TABLE `app`.`ITEMS` (
+  `ID` DECIMAL(38,0) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+{
+  "format": 1,
+  "assessment_hash": "b0e10b60e5ef47174dfad675c53ebf040cb683d4618fbf44254d85805b0b7a3a",
+  "strategy": "offline-stream-batches",
+  "tablespace_policy": "flatten",
+  "ready": true,
+  "blockers": [],
+  "tables": [
+    "ITEMS"
+  ],
+  "warnings": [
+    "Sem PK num�rica simples, a tabela usa transa��o integral e s� retoma entre tabelas.",
+    "Capacidade estimada exige confer�ncia do espa�o livre no host de destino."
+  ]
+}
+Conclu�do: run
+{
+  "format": 1,
+  "assessment_hash": "b0e10b60e5ef47174dfad675c53ebf040cb683d4618fbf44254d85805b0b7a3a",
+  "strategy": "offline-stream-batches",
+  "tablespace_policy": "flatten",
+  "ready": true,
+  "blockers": [],
+  "tables": [
+    "ITEMS"
+  ],
+  "warnings": [
+    "Sem PK num�rica simples, a tabela usa transa��o integral e s� retoma entre tabelas.",
+    "Capacidade estimada exige confer�ncia do espa�o livre no host de destino."
+  ]
+}
+Conclu�do: validate
