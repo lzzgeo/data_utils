@@ -235,6 +235,22 @@ class ReliableTests(unittest.TestCase):
         with self.assertRaisesRegex(m.MigrationError, 'DDL'):
             r.apply_schema(self.target, self.journal, self.table, 'app', sql, lambda *a, **kw: None)
 
+    def test_uuid_conversion_is_applied_to_insert_and_expected_digest(self):
+        self.table['columns'].append(dict(column_name='UID', data_type='RAW', data_length=16, raw_to_uuid=True))
+        source = Source()
+        source.values = [(decimal.Decimal(i), bytes.fromhex('00112233445566778899aabbccddeeff')) for i in range(1, 4)]
+        def full_digest(target, table, schema, limit):
+            value = m.Digest()
+            for row in target.connection.execute('SELECT ID,UID FROM ITEMS'):
+                value.add(row)
+            return value.report()
+        with patch.object(r, 'make_ddl', return_value='CREATE TABLE ITEMS (ID INTEGER PRIMARY KEY, UID TEXT)'), \
+                patch.object(r, 'target_digest', side_effect=full_digest):
+            state = self.copy(source)
+        self.assertEqual(state['digest']['count'], 3)
+        self.assertEqual(self.target.connection.execute('SELECT UID FROM ITEMS WHERE ID=1').fetchone()[0],
+                         '00112233-4455-6677-8899-aabbccddeeff')
+
 
 class PlannerTests(unittest.TestCase):
     def test_advisory_lock_is_released_after_error(self):

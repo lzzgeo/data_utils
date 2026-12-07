@@ -11,4 +11,14 @@
 - Fixture e teste de integração opt-in para laboratórios Oracle/MySQL reais; não executados neste desenvolvimento por falta de ambiente conectado.
 - Permanecem fora do escopo: identity automática, CHECK complexo, tipos e índices especiais, conversão procedural, migração reversa, CDC e políticas físicas de tablespaces.
 
-Não houve push/PR ou alteração remota no GitHub. Não houve execução nos ambientes Dataprev.
+A versão 2 foi publicada na branch `improve/assessment-safe-batches` de `genivas/data_utils`, com PR em rascunho no projeto original. Não houve execução nos ambientes Dataprev.
+
+## Integração migration_tool.py
+
+- Interface YAML/fases sobre o mesmo motor de assessment, sem executar o motor destrutivo do arquivo de referência.
+- Inclusão/exclusão com erro em nomes ausentes/ambíguos; delta temporal com intervalo semiaberto; predicados por tabela parametrizados e vinculados ao plano.
+- RAW(16)→UUID opt-in aplicado a dados/DDL/hash; limite por linhas menor em tabelas LOB; política explícita de case.
+- Comparação somente leitura de contagem/colunas e inventário de views; relatórios HTML locais com escaping.
+- Senhas em YAML ignoradas, preservando leitura por ambiente; exemplo sem credenciais reais.
+- SQL livre, truncate/delete de limpeza, INSERT IGNORE e paralelismo não homologado não foram herdados.
+- O arquivo original na pasta oramover permaneceu inalterado, conforme escolha do usuário.

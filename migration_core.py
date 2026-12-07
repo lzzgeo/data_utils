@@ -31,6 +31,10 @@ def quoted(value, dialect):
 
 
 def mysql_type(column):
+    if column.get('raw_to_uuid'):
+        if column['data_type'] != 'RAW' or column['data_length'] != 16:
+            raise MigrationError('Conversão UUID requer coluna RAW(16).')
+        return 'CHAR(36)'
     kind = column["data_type"]
     if kind in ("VARCHAR2", "NVARCHAR2", "CHAR", "NCHAR"):
         length = int(column["char_length"])
@@ -210,6 +214,8 @@ def plan(assessment):
         if any((t.get('profile') or {}).get('incompatible_dates', {}).values()):
             blockers.append(t['table'] + ': datas fora do intervalo alvo MySQL.')
     target = assessment["target"]
+    if assessment.get('options', {}).get('preserve_case') and target.get('lower_case_table_names') != 0:
+        blockers.append('Preservação de case exige lower_case_table_names=0; nenhuma alteração global será feita.')
     if "mariadb" in target["version"].lower() or int(target["version"].split('.')[0]) < 8:
         blockers.append("Destino exige MySQL 8.0+; MariaDB não homologado.")
     if not target["file_per_table"]:
@@ -344,10 +350,18 @@ def require_ready(assessment, execution_plan):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Incremento seguro de ora2mysql (Python 3).")
-    parser.add_argument("command", choices=['assess', 'plan', 'generate', 'run', 'validate'])
+    parser.add_argument("command", choices=['assess', 'plan', 'generate', 'run', 'validate', 'compare', 'report'])
     parser.add_argument('--work-dir', type=Path, default=Path('migration_work'))
     parser.add_argument('--owner')
     parser.add_argument('--tables', help='Lista explícita separada por vírgulas; sem SQL livre.')
+    parser.add_argument('--exclude', default='', help='Tabelas excluídas, separadas por vírgulas.')
+    parser.add_argument('--delta-column')
+    parser.add_argument('--delta-from')
+    parser.add_argument('--delta-to', help='Fim exclusivo do intervalo temporal.')
+    parser.add_argument('--table-filter', action='append', default=[], help='TABELA:COLUNA OPERADOR VALOR; um predicado por opção.')
+    parser.add_argument('--rawtochar', choices=['Y', 'N'], default='N', help='Y converte somente RAW(16) para UUID canônico.')
+    parser.add_argument('--allow-case-folding', action='store_true', help='Aceita normalização de nomes no MySQL; decisão registrada no assessment.')
+    parser.add_argument('--blob-batch-size', type=int, default=50)
     parser.add_argument('--batch-size', type=int, default=500)
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--resume', action='store_true', help='Retoma usando journal transacional e SCN original.')
@@ -358,6 +372,10 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not 1 <= args.batch_size <= 10000:
         parser.error('batch-size deve estar entre 1 e 10000')
+    if not 1 <= args.blob_batch_size <= 10000:
+        parser.error('blob-batch-size deve estar entre 1 e 10000')
+    if args.command not in ('assess', 'compare') and (args.exclude or args.delta_column or args.delta_from or args.delta_to or args.table_filter or args.rawtochar != 'N' or args.allow_case_folding):
+        parser.error('Seleção/filtros/UUID são definidos em assess; não podem mudar após o plano.')
     if not 1024 <= args.max_batch_bytes <= 256 * 1024 * 1024:
         parser.error('max-batch-bytes deve estar entre 1024 e 268435456')
     if args.target_free_bytes is not None and args.target_free_bytes < 0:
@@ -380,16 +398,32 @@ def main(argv=None):
 def dispatch(args, parser):
     work = args.work_dir
     try:
-        if args.dry_run and args.command == 'assess':
+        if args.dry_run and args.command in ('assess', 'compare', 'report'):
             print('Assessment somente leitura de origem e destino; nenhum arquivo ou conexão criado em dry-run.')
             return 0
-        if args.command == 'assess':
+        if args.command == 'report':
+            from migration_reports import report_workspace
+            report_workspace(work)
+        elif args.command in ('assess', 'compare'):
             if not args.owner or not args.tables:
-                parser.error('assess exige --owner e --tables')
+                parser.error('assess/compare exigem --owner e --tables (use * para todas)')
             with connections() as (source, target):
-                assessment = collect(source, target, args.owner, list(dict.fromkeys(x.strip() for x in args.tables.split(','))),
+                from migration_options import select_tables, apply_options
+                identifier(args.owner)
+                available = [r['table_name'] for r in query(source, 'SELECT table_name FROM all_tables WHERE owner=:owner ORDER BY table_name', {'owner': args.owner})]
+                tables = select_tables(available, None if args.tables == '*' else [x.strip() for x in args.tables.split(',')],
+                                       [x.strip() for x in args.exclude.split(',') if x.strip()])
+                assessment = collect(source, target, args.owner, tables,
                                      args.profile, args.target_free_bytes)
-            write_json(work / 'assessment.json', assessment)
+                apply_options(assessment, dict(filters=args.table_filter, delta_column=args.delta_column,
+                    delta_from=args.delta_from, delta_to=args.delta_to, raw_to_uuid=args.rawtochar == 'Y', preserve_case=not args.allow_case_folding))
+                if args.command == 'compare':
+                    from migration_reports import compare_live
+                    compare_live(source, target, assessment, work)
+            if args.command == 'assess':
+                write_json(work / 'assessment.json', assessment)
+                from migration_reports import report_workspace
+                report_workspace(work, kinds=['assessment'])
         else:
             assessment = read_json(work / 'assessment.json')
             if args.command == 'plan':
@@ -429,11 +463,17 @@ def dispatch(args, parser):
                     from reliable_migration import execute
                     with connections() as (source, target):
                         fresh = collect(source, target, assessment['source']['owner'], execution_plan['tables'])
+                        from migration_options import apply_options
+                        if 'options' in assessment:
+                            apply_options(fresh, assessment['options'])
                         execute(args, assessment, execution_plan, source, target, fresh)
                 else:
                     from reliable_migration import validate
                     with connections() as (source, target):
                         validate(args, assessment, execution_plan, source, target)
+            if not args.dry_run:
+                from migration_reports import report_workspace
+                report_workspace(work)
         print('Concluído: ' + args.command)
         return 0
     except MigrationError as exc:

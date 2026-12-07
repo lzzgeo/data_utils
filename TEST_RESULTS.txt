@@ -1,6 +1,24 @@
+test_arbitrary_sql_and_unbalanced_literals_are_rejected (test_tool_features.FeatureTests.test_arbitrary_sql_and_unbalanced_literals_are_rejected) ... ok
+test_case_preservation_is_a_plan_decision_not_a_global_change (test_tool_features.FeatureTests.test_case_preservation_is_a_plan_decision_not_a_global_change) ... ok
+test_delta_half_open_interval_and_absent_column_fail_closed (test_tool_features.FeatureTests.test_delta_half_open_interval_and_absent_column_fail_closed) ... ok
+test_filter_policy_change_invalidates_plan (test_tool_features.FeatureTests.test_filter_policy_change_invalidates_plan) ... ok
+test_filters_are_binds_combined_with_resume_key (test_tool_features.FeatureTests.test_filters_are_binds_combined_with_resume_key) ... ok
+test_frontend_dry_run_all_never_calls_engine (test_tool_features.FeatureTests.test_frontend_dry_run_all_never_calls_engine) ... ok
+test_frontend_stops_on_first_failed_phase (test_tool_features.FeatureTests.test_frontend_stops_on_first_failed_phase) ... ok
+test_html_escapes_values_and_has_no_import_side_effect (test_tool_features.FeatureTests.test_html_escapes_values_and_has_no_import_side_effect) ... ok
+test_include_exclude_and_missing_names (test_tool_features.FeatureTests.test_include_exclude_and_missing_names) ... ok
+test_live_comparison_only_reads_and_reports_limited_scope (test_tool_features.FeatureTests.test_live_comparison_only_reads_and_reports_limited_scope) ... ok
+test_quoted_text_is_a_value_never_sql (test_tool_features.FeatureTests.test_quoted_text_is_a_value_never_sql) ... ok
+test_report_command_is_local_without_connections (test_tool_features.FeatureTests.test_report_command_is_local_without_connections) ... ok
+test_unsafe_legacy_phases_and_parallel_are_explicitly_blocked (test_tool_features.FeatureTests.test_unsafe_legacy_phases_and_parallel_are_explicitly_blocked) ... Bloqueado: Fases isoladas apply/post-apply foram substituídas por migrate, que exige assessment/plano e executa a ordem correta.
+Bloqueado: Esta integração usa um worker com retomada transacional; configure parallel_tables: 1. Paralelismo de carga ainda não foi homologado.
+ok
+test_uuid_only_raw16_and_short_values_are_not_silently_accepted (test_tool_features.FeatureTests.test_uuid_only_raw16_and_short_values_are_not_silently_accepted) ... ok
+test_yaml_object_construction_is_rejected (test_tool_features.FeatureTests.test_yaml_object_construction_is_rejected) ... ok
+test_yaml_password_is_ignored_and_environment_wins (test_tool_features.FeatureTests.test_yaml_password_is_ignored_and_environment_wins) ... ok
 test_digest_mismatch_rolls_back (test_migration.MigrationTests.test_digest_mismatch_rolls_back) ... ok
 test_dry_run_does_not_write_or_connect (test_migration.MigrationTests.test_dry_run_does_not_write_or_connect) ... ok
-test_failed_assessment_invalidates_old_success_without_leaking_driver_error (test_migration.MigrationTests.test_failed_assessment_invalidates_old_success_without_leaking_driver_error) ... Falha: Conferir conectividade, permiss�es e relat�rios; valores de dados e mensagens brutas foram omitidos.
+test_failed_assessment_invalidates_old_success_without_leaking_driver_error (test_migration.MigrationTests.test_failed_assessment_invalidates_old_success_without_leaking_driver_error) ... Falha: Conferir conectividade, permissões e relatórios; valores de dados e mensagens brutas foram omitidos.
 ok
 test_failed_batch_rolls_back_and_never_commits (test_migration.MigrationTests.test_failed_batch_rolls_back_and_never_commits) ... ok
 test_identifiers_cannot_inject_sql (test_migration.MigrationTests.test_identifiers_cannot_inject_sql) ... ok
@@ -28,14 +46,17 @@ test_schema_operation_with_uncertain_ddl_blocks_reexecution (test_reliability.Re
 test_source_disconnect_resumes_at_durable_key_same_scn_no_duplicates (test_reliability.ReliableTests.test_source_disconnect_resumes_at_durable_key_same_scn_no_duplicates) ... ok
 test_target_tampering_blocks_resume_before_inserting (test_reliability.ReliableTests.test_target_tampering_blocks_resume_before_inserting) ... ok
 test_unknown_commit_outcome_reconciles_destination_journal (test_reliability.ReliableTests.test_unknown_commit_outcome_reconciles_destination_journal) ... ok
+test_uuid_conversion_is_applied_to_insert_and_expected_digest (test_reliability.ReliableTests.test_uuid_conversion_is_applied_to_insert_and_expected_digest) ... ok
 test_validation_rejects_different_server_before_reading_data (test_reliability.ReliableTests.test_validation_rejects_different_server_before_reading_data) ... ok
 test_disconnect_resume_and_validate_real_engines (test_integration.LiveIntegration.test_disconnect_resume_and_validate_real_engines) ... skipped 'Oracle/MySQL lab not explicitly configured; integration NOT executed'
 
 ----------------------------------------------------------------------
-Ran 31 tests in 0.231s
+Ran 48 tests in 0.201s
 
 OK (skipped=1)
-Assessment somente leitura de origem e destino; nenhum arquivo ou conex�o criado em dry-run.
+Plano de fases: assess -> plan -> generate -> run -> validate. Nenhuma conexão ou gravação realizada.
+Concluído: report
+Assessment somente leitura de origem e destino; nenhum arquivo ou conexão criado em dry-run.
 {
   "format": 1,
   "assessment_hash": "b0e10b60e5ef47174dfad675c53ebf040cb683d4618fbf44254d85805b0b7a3a",
@@ -47,8 +68,8 @@ Assessment somente leitura de origem e destino; nenhum arquivo ou conex�o cria
     "ITEMS"
   ],
   "warnings": [
-    "Sem PK num�rica simples, a tabela usa transa��o integral e s� retoma entre tabelas.",
-    "Capacidade estimada exige confer�ncia do espa�o livre no host de destino."
+    "Sem PK numérica simples, a tabela usa transação integral e só retoma entre tabelas.",
+    "Capacidade estimada exige conferência do espaço livre no host de destino."
   ]
 }
 CREATE TABLE `app`.`ITEMS` (
@@ -65,11 +86,11 @@ CREATE TABLE `app`.`ITEMS` (
     "ITEMS"
   ],
   "warnings": [
-    "Sem PK num�rica simples, a tabela usa transa��o integral e s� retoma entre tabelas.",
-    "Capacidade estimada exige confer�ncia do espa�o livre no host de destino."
+    "Sem PK numérica simples, a tabela usa transação integral e só retoma entre tabelas.",
+    "Capacidade estimada exige conferência do espaço livre no host de destino."
   ]
 }
-Conclu�do: run
+Concluído: run
 {
   "format": 1,
   "assessment_hash": "b0e10b60e5ef47174dfad675c53ebf040cb683d4618fbf44254d85805b0b7a3a",
@@ -81,8 +102,8 @@ Conclu�do: run
     "ITEMS"
   ],
   "warnings": [
-    "Sem PK num�rica simples, a tabela usa transa��o integral e s� retoma entre tabelas.",
-    "Capacidade estimada exige confer�ncia do espa�o livre no host de destino."
+    "Sem PK numérica simples, a tabela usa transação integral e só retoma entre tabelas.",
+    "Capacidade estimada exige conferência do espaço livre no host de destino."
   ]
 }
-Conclu�do: validate
+Concluído: validate

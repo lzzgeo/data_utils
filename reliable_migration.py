@@ -185,10 +185,16 @@ def source_select(table, owner, scn, key=None, last_key=None):
     columns = ','.join(quoted(c['column_name'], 'oracle') for c in table['columns'])
     sql = f'SELECT {columns} FROM {quoted(owner, "oracle")}.{quoted(table["table_name"], "oracle")} AS OF SCN :snapshot'
     binds = {'snapshot': int(scn)}
+    from migration_options import filter_sql
+    conditions, filter_binds = filter_sql(table)
+    binds.update(filter_binds)
     if key:
         if last_key is not None:
-            sql += f' WHERE {quoted(key, "oracle")} > :last_key'
+            conditions.append(f'{quoted(key, "oracle")} > :last_key')
             binds['last_key'] = decimal.Decimal(last_key)
+    if conditions:
+        sql += ' WHERE ' + ' AND '.join('(' + condition + ')' for condition in conditions)
+    if key:
         sql += ' ORDER BY ' + quoted(key, 'oracle')
     return sql, binds
 
@@ -235,6 +241,8 @@ def copy_table(source, target, journal, table, owner, schema, scn, batch_rows, m
             reader.execute(sql, binds)
             for batch, size in limited_batches(reader, batch_rows, max_bytes):
                 started = time.monotonic()
+                from migration_options import transform_row
+                batch = [transform_row(table, row) for row in batch]
                 writer.executemany(insert, batch)
                 for row in batch:
                     expected.add(row)
@@ -333,8 +341,10 @@ def execute(args, assessment, execution_plan, source, target, fresh):
             for table in assessment['source']['tables']:
                 report['current_table'] = table['table_name']
                 write_json(manifest_path, report)
+                from migration_options import has_lob
+                effective_batch = min(args.batch_size, getattr(args, 'blob_batch_size', 50)) if has_lob(table) else args.batch_size
                 state = copy_table(source, target, journal, table, assessment['source']['owner'], schema,
-                                   report['snapshot_scn'], args.batch_size, max_bytes, event)
+                                   report['snapshot_scn'], effective_batch, max_bytes, event)
                 summary = {k: v for k, v in state.items() if k != 'last_key'}
                 summary['table'] = table['table_name']
                 summary['insert_rows_per_second'] = state['digest']['count'] / max(state['seconds'], 0.001)

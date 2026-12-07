@@ -1,5 +1,7 @@
 # ora2mysql — versão 2: assessment, retomada e relatórios
 
+Atualização: interface `migration_tool.py` com YAML, comparação e HTML, filtros parametrizados, exclusões e RAW(16)→UUID. Veja [Integração migration_tool](INTEGRACAO_MIGRATION_TOOL.md) e [configuração de exemplo](config.example.yaml). A integração foi feita neste repositório; o arquivo original fornecido não foi alterado.
+
 Incremento local sobre `lzzgeo/data_utils`, em Python 3.11+, com referência conceitual ao projeto `e-dot/oracle2mysql`. Faz **cópia offline de tabelas selecionadas Oracle → MySQL**. Não implementa todo o prompt de migração bidirecional. Nenhuma migração real foi executada durante o desenvolvimento desta versão.
 
 ## Entregue
@@ -80,7 +82,7 @@ Windows: `./migrate.ps1 <comando> ...`. Linux/macOS: `sh ./migrate.sh <comando> 
 ## Testes locais e homologação real
 
 ```text
-python -m unittest -v test_migration test_reliability test_integration
+python -m unittest -v test_tool_features test_migration test_reliability test_integration
 ```
 
 A suíte padrão testa falhas antes/depois do commit, reconciliação, retomada, binding do ambiente, drift de dados/DDL, limites por bytes, PK/índices, defaults, FKs e relatórios. Os testes transacionais usam SQLite por trás de um adaptador e fontes simuladas. Não equivalem a transações/DDL em Oracle/MySQL reais.

@@ -42,7 +42,7 @@ def schema_blockers(assessment):
                     kind = mysql_type(col)
                     if kind in ('LONGTEXT', 'LONGBLOB'):
                         raise MigrationError('Chave/indexação LOB ou texto longo exige revisão.')
-                    size += int(col.get('char_length') or 0) * 4 if kind.startswith('VARCHAR') else int(col.get('data_length') or 32)
+                    size += (36 if col.get('raw_to_uuid') else int(col.get('char_length') or 0)) * 4 if kind.startswith(('VARCHAR', 'CHAR')) else int(col.get('data_length') or 32)
                 page_size = int(assessment['target'].get('page_size', 16384))
                 if size > min(3072, page_size * 3 // 16):
                     raise MigrationError('Chave excede orçamento conservador de bytes InnoDB.')

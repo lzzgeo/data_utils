@@ -3,3 +3,5 @@ __pycache__/
 .env
 migration_work/
 trabalho/
+config.yaml
+config.local.yaml
