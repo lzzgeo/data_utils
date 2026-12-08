@@ -1,6 +1,6 @@
 # Carga paralela por tabelas
 
-Implementada para Oracle → MySQL. O padrão do CLI é 2 workers; use 1 para execução sequencial ou até 8 conforme os limites do ambiente. Ainda não há divisão de uma mesma tabela em faixas entre workers. Não há implementação MySQL → Oracle.
+Implementada para Oracle → MySQL. O padrão do CLI é 2 workers; use 1 para execução sequencial ou até 8 conforme os limites do ambiente. Por padrao nao ha divisao da tabela; o modo experimental `--segments-per-table 4` divide PK NUMBER inteira simples em faixas persistidas, sem LOBs. Veja MELHORIAS_V3.md para limites e retomada. Não há implementação MySQL → Oracle.
 
 ```text
 python ora2mysql.py run --work-dir trabalho --offline-confirmed --parallel 2 --max-connections 6 --max-total-batch-bytes 33554432
@@ -52,3 +52,8 @@ python simulate_scenarios.py --output lab-results/parallel-scenarios
 ```
 
 O simulador usa threads reais, conexões SQLite distintas e journal compartilhado em arquivo, com verificações de thread proprietária e barreiras para assegurar sobreposição. Exercita falhas simultâneas, perda da resposta de commit, cancelamento, limites, tabelas vazias, PKs textual/composta/UUID, LOBs e snapshot controlado. O comportamento de protocolo, DDL, locking e UNDO de Oracle/MySQL reais continua pendente de homologação em laboratório. Os testes de FK circular verificam geração/barreira, não executam ALTER FOREIGN KEY MySQL no SQLite.
+
+
+## Modo experimental por faixas
+
+Com `--segments-per-table > 1`, as tabelas sao processadas uma de cada vez; `--parallel` limita os workers globais das faixas da tabela corrente. Nao se multiplica paralelismo entre tabelas por paralelismo entre faixas. O numero de faixas pode superar o numero de workers; a fila e limitada. Limites de conexoes e memoria continuam globais. Somente PK simples NUMBER com escala 0, sem LOBs. Todas as tabelas selecionadas precisam satisfazer esse requisito. As faixas sao contiguas/disjuntas e podem ter distribuicao desigual; nao ha balanceamento dinamico. Na retomada preserve modo, numero de faixas, plano e SCN; pode reduzir workers.

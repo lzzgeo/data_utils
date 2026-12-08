@@ -99,7 +99,9 @@ class Reader:
         if barrier:
             barrier.wait(timeout=10)
         self.values = [row for row in backend.snapshots[binds['snapshot']][self.name]
-                       if 'last_key' not in binds or row[0] > binds['last_key']]
+                       if ('last_key' not in binds or row[0] > binds['last_key'])
+                       and ('segment_lower' not in binds or row[0] >= binds['segment_lower'])
+                       and ('segment_upper' not in binds or row[0] < binds['segment_upper'])]
 
     def fetchone(self):
         self.source.check()
@@ -230,6 +232,16 @@ def target_digest(target, table, schema, maximum_bytes):
     target.check()
     digest = core.Digest()
     columns = ','.join(core.quoted(c['column_name'], 'mysql') for c in table['columns'])
-    for row in target.connection.execute('SELECT ' + columns + ' FROM ' + core.quoted(table['table_name'], 'mysql')):
+    clauses, values = [], []
+    if table.get('_segment'):
+        for bound, op in [('lower','>='),('upper','<')]:
+            value = table['_segment'][bound]
+            if value is not None:
+                clauses.append(core.quoted(table['primary_key'][0], 'mysql') + op + '?')
+                values.append(value)
+    sql = 'SELECT ' + columns + ' FROM ' + core.quoted(table['table_name'], 'mysql')
+    if clauses:
+        sql += ' WHERE ' + ' AND '.join(clauses)
+    for row in target.connection.execute(sql, values):
         digest.add(row)
     return digest.report()

@@ -140,10 +140,33 @@ test_workers_use_distinct_connections_same_scn_and_coordinator_writes_reports (t
 test_fair_lanes_start_one_large_and_one_small_table (test_parallel.SchedulingTests.test_fair_lanes_start_one_large_and_one_small_table) ... ok
 test_global_connection_and_payload_limits (test_parallel.SchedulingTests.test_global_connection_and_payload_limits) ... ok
 test_rac_nodes_can_differ_but_database_cannot (test_parallel.SchedulingTests.test_rac_nodes_can_differ_but_database_cannot) ... ok
+test_partial_file_is_not_emitted_and_no_overwrite (test_enhancements.ConversionTests.test_partial_file_is_not_emitted_and_no_overwrite) ... blocked: C:\Users\GENIVA~2\AppData\Local\Temp\tmpafck8a5s\out\conversion.json
+Bloqueado: Use uma nova pasta de saida; arquivos anteriores nao serao substituidos.
+ok
+test_select_view_and_block_procedural_dml_unknown (test_enhancements.ConversionTests.test_select_view_and_block_procedural_dml_unknown) ... ok
+test_composite_text_keys_unordered_and_exact_decimal (test_enhancements.DiagnosticTests.test_composite_text_keys_unordered_and_exact_decimal) ... ok
+test_disk_budget_and_sample_limit (test_enhancements.DiagnosticTests.test_disk_budget_and_sample_limit) ... ok
+test_ephemeral_key_hash_and_null_pk (test_enhancements.DiagnosticTests.test_ephemeral_key_hash_and_null_pk) ... ok
+test_live_query_uses_original_scn_filters_and_bounds (test_enhancements.DiagnosticTests.test_live_query_uses_original_scn_filters_and_bounds) ... ok
+test_missing_extra_and_changed_column_protected (test_enhancements.DiagnosticTests.test_missing_extra_and_changed_column_protected) ... ok
+test_no_key_and_duplicate_key (test_enhancements.DiagnosticTests.test_no_key_and_duplicate_key) ... ok
+test_reveal_keys_opt_in_not_values (test_enhancements.DiagnosticTests.test_reveal_keys_opt_in_not_values) ... ok
+test_row_limit_is_incomplete_and_cleans_disk (test_enhancements.DiagnosticTests.test_row_limit_is_incomplete_and_cleans_disk) ... ok
+test_validation_keeps_failure_and_writes_html_on_diagnostic_error (test_enhancements.DiagnosticTests.test_validation_keeps_failure_and_writes_html_on_diagnostic_error) ... ok
+test_bad_owner_never_queried (test_enhancements.InventoryTests.test_bad_owner_never_queried) ... ok
+test_classification_dependencies_and_dedup (test_enhancements.InventoryTests.test_classification_dependencies_and_dedup) ... ok
+test_html_csv_and_ids (test_enhancements.InventoryTests.test_html_csv_and_ids) ... ok
+test_permissions_and_truncation_are_not_empty_success (test_enhancements.InventoryTests.test_permissions_and_truncation_are_not_empty_success) ... ok
+test_bounds_are_filtered_at_original_scn (test_segments.RangeTests.test_bounds_are_filtered_at_original_scn) ... ok
+test_empty_tables_and_original_mode_on_resume (test_segments.RangeTests.test_empty_tables_and_original_mode_on_resume) ... ok
+test_external_change_and_mode_switch_blocked (test_segments.RangeTests.test_external_change_and_mode_switch_blocked) ... ok
+test_fail_and_resume_then_lost_commit_reply (test_segments.RangeTests.test_fail_and_resume_then_lost_commit_reply) ... ok
+test_integer_ranges_cover_38_digits_sparse_and_negative (test_segments.RangeTests.test_integer_ranges_cover_38_digits_sparse_and_negative) ... ok
+test_parallel_ranges_same_scn_no_overlap_bounded_connections (test_segments.RangeTests.test_parallel_ranges_same_scn_no_overlap_bounded_connections) ... ok
+test_reject_ineligible_before_destination_changes (test_segments.RangeTests.test_reject_ineligible_before_destination_changes) ... ok
+test_serial_segment_mode_uses_only_coordinator_pair (test_segments.RangeTests.test_serial_segment_mode_uses_only_coordinator_pair) ... ok
 
 ----------------------------------------------------------------------
-Ran 83 tests in 5.293s
+Ran 106 tests in 6.434s
 
 OK
-
-Actual Oracle/MySQL integration: NOT EXECUTED.

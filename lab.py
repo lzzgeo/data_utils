@@ -17,7 +17,7 @@ import migration_core as core
 from migration_tool import load_config
 
 ROOT = Path(__file__).resolve().parent
-OFFLINE_SUITES = ['test_migration', 'test_reliability', 'test_tool_features', 'test_lab', 'test_simulated_data', 'test_parallel']
+OFFLINE_SUITES = ['test_migration', 'test_reliability', 'test_tool_features', 'test_lab', 'test_simulated_data', 'test_parallel', 'test_enhancements', 'test_segments']
 
 
 def runtime_checks():

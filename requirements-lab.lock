@@ -6,3 +6,6 @@ pycparser==3.12
 PyMySQL==1.2.4
 PyYAML==6.0.4
 typing_extensions==4.16.0
+
+# Offline SQL preview bundled with the lab; the migration engine does not require it.
+sqlglot==30.38.0

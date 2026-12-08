@@ -358,6 +358,13 @@ def main(argv=None):
     parser.add_argument("command", choices=['assess', 'plan', 'generate', 'run', 'validate', 'compare', 'report'])
     parser.add_argument('--work-dir', type=Path, default=Path('migration_work'))
     parser.add_argument('--owner')
+    parser.add_argument('--inventory-owners', help='Owners adicionais separados por virgulas, apenas para inventario em assess.')
+    parser.add_argument('--inventory-limit', type=int, default=10000, help='Teto por owner/consulta do inventario.')
+    parser.add_argument('--diagnose-differences', action='store_true', help='Em validate, localizar diferencas por PK/coluna sem reparar dados.')
+    parser.add_argument('--diagnostic-max-rows', type=int, default=100000)
+    parser.add_argument('--diagnostic-samples', type=int, default=20)
+    parser.add_argument('--diagnostic-max-disk-bytes', type=int, default=64*1024*1024)
+    parser.add_argument('--diagnostic-show-keys', action='store_true', help='Revela chaves das amostras no relatorio; padrao protegido.')
     parser.add_argument('--tables', help='Lista explícita separada por vírgulas; sem SQL livre.')
     parser.add_argument('--exclude', default='', help='Tabelas excluídas, separadas por vírgulas.')
     parser.add_argument('--delta-column')
@@ -368,7 +375,8 @@ def main(argv=None):
     parser.add_argument('--allow-case-folding', action='store_true', help='Aceita normalização de nomes no MySQL; decisão registrada no assessment.')
     parser.add_argument('--blob-batch-size', type=int, default=50)
     parser.add_argument('--batch-size', type=int, default=500)
-    parser.add_argument('--parallel', type=int, default=2, help='Workers por tabela (1 a 8); tabelas nao sao divididas.')
+    parser.add_argument('--parallel', type=int, default=2, help='Workers globais (1 a 8); entre tabelas ou entre faixas quando habilitadas.')
+    parser.add_argument('--segments-per-table', type=int, default=1, help='Experimental: 2..32 faixas por tabela com PK NUMBER inteira simples, sem LOBs; padrao 1.')
     parser.add_argument('--max-connections', type=int, default=10, help='Total de conexoes Oracle+MySQL, incluindo coordenador.')
     parser.add_argument('--max-total-batch-bytes', type=int, default=32 * 1024 * 1024)
     parser.add_argument('--db-call-timeout-ms', type=int, default=60000)
@@ -379,6 +387,18 @@ def main(argv=None):
     parser.add_argument('--target-free-bytes', type=int, help='Espaço livre informado pelo operador no host MySQL.')
     parser.add_argument('--offline-confirmed', action='store_true', help='Confirma que as escritas da aplicação foram suspensas.')
     args = parser.parse_args(argv)
+    if not 1 <= args.segments_per_table <= 32:
+        parser.error('segments-per-table exige 1..32')
+    if args.inventory_owners and args.command != 'assess':
+        parser.error('inventory-owners exige assess; nao amplia o escopo da carga')
+    if not 1 <= args.inventory_limit <= 100000:
+        parser.error('inventory-limit exige 1..100000')
+    if not 1 <= args.diagnostic_max_rows <= 10000000 or not 1 <= args.diagnostic_samples <= 1000 or not 65536 <= args.diagnostic_max_disk_bytes <= 2*1024**3:
+        parser.error('Limites do diagnostico fora do intervalo permitido')
+    if (args.diagnose_differences or args.diagnostic_show_keys) and args.command != 'validate':
+        parser.error('diagnose-differences/diagnostic-show-keys exigem validate')
+    if args.diagnostic_show_keys and not args.diagnose_differences:
+        parser.error('diagnostic-show-keys exige diagnose-differences')
     if not 1 <= args.batch_size <= 10000:
         parser.error('batch-size deve estar entre 1 e 10000')
     if not 1 <= args.parallel <= 8 or not 2 <= args.max_connections <= 64:
@@ -433,6 +453,14 @@ def dispatch(args, parser):
                                      args.profile, args.target_free_bytes)
                 apply_options(assessment, dict(filters=args.table_filter, delta_column=args.delta_column,
                     delta_from=args.delta_from, delta_to=args.delta_to, raw_to_uuid=args.rawtochar == 'Y', preserve_case=not args.allow_case_folding))
+                if args.command == 'assess':
+                    from object_inventory import collect_inventory, write_inventory
+                    owners = [args.owner] + ([x.strip() for x in args.inventory_owners.split(',') if x.strip()] if args.inventory_owners else [])
+                    inventory = collect_inventory(source, owners, assessment, args.inventory_limit)
+                    write_inventory(work, inventory)
+                    assessment['inventory_summary'] = dict(summary=inventory['summary'],
+                        collection_complete=inventory['collection_complete'], instance_inventory_complete=False,
+                        owners=inventory['owners'], report='inventory.json')
                 if args.command == 'compare':
                     from migration_reports import compare_live
                     compare_live(source, target, assessment, work)
@@ -487,6 +515,7 @@ def dispatch(args, parser):
                 else:
                     from reliable_migration import validate
                     with connections() as (source, target):
+                        source.call_timeout = args.db_call_timeout_ms
                         validate(args, assessment, execution_plan, source, target)
             if not args.dry_run:
                 from migration_reports import report_workspace

@@ -1,0 +1,2 @@
+# Optional SQL preview only; not needed by migration/load/validation.
+sqlglot==30.38.0

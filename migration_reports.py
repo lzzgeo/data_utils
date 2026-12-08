@@ -53,8 +53,12 @@ def report_workspace(work, kinds=None):
             if data.get('pending_tables'):
                 note += ' Ainda nao iniciadas: ' + ', '.join(data['pending_tables']) + '.'
         elif kind == 'validation':
-            headers = ['Tabela', 'Aprovada no escopo', 'Conteúdo', 'Estrutura']
-            records = [[x['table'], x['pass'], x.get('content_matches'), x.get('schema_matches')] for x in data['checks']]
+            headers = ['Tabela', 'Aprovada no escopo', 'Conteúdo', 'Estrutura', 'Diagnostico', 'Diferencas/amostras']
+            records = [[x['table'], x['pass'], x.get('content_matches'), x.get('schema_matches'),
+                        x.get('diagnostic', {}).get('status', 'nao solicitado/necessario'),
+                        str(x.get('diagnostic', {}).get('counts', {})) + ' ' + str(x.get('diagnostic', {}).get('samples', []))]
+                       for x in data['checks']]
+            note = 'Diagnostico limitado por linhas, disco e amostras; incompleto/erro nao significa igualdade. Chaves protegidas por padrao. Nenhum reparo automatico.'
         else:
             headers = ['Tabela', 'Oracle', 'MySQL', 'Linhas Oracle', 'Linhas MySQL', 'Diferenças de colunas']
             records = [[x['table'], True, x['target_exists'], x['source_rows'], x['target_rows'], x['column_differences']] for x in data['tables']]

@@ -65,17 +65,29 @@ def main(argv=None):
     parser.add_argument('--max-batch-bytes', type=int)
     parser.add_argument('--rawtochar', choices=['Y', 'N'])
     parser.add_argument('--parallel', '-j', type=int)
+    parser.add_argument('--segments-per-table', type=int)
     parser.add_argument('--max-connections', type=int)
     parser.add_argument('--max-total-batch-bytes', type=int)
     parser.add_argument('--db-call-timeout-ms', type=int)
     parser.add_argument('--no-truncate', action='store_true', help='Já é a política padrão; não habilita append em tabela existente.')
     parser.add_argument('--profile', action='store_true')
+    parser.add_argument('--inventory-owners', nargs='+')
+    parser.add_argument('--inventory-limit', type=int)
+    parser.add_argument('--diagnose-differences', action='store_true')
+    parser.add_argument('--diagnostic-max-rows', type=int)
+    parser.add_argument('--diagnostic-samples', type=int)
+    parser.add_argument('--diagnostic-max-disk-bytes', type=int)
+    parser.add_argument('--diagnostic-show-keys', action='store_true')
     parser.add_argument('--offline-confirmed', action='store_true')
     parser.add_argument('--resume', action='store_true')
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args(argv)
     try:
         cfg = load_config(args.config)
+        if args.inventory_owners and args.phase not in ('assess', 'all'):
+            raise MigrationError('inventory-owners exige assess/all; nao muda owners da carga.')
+        if (args.diagnose_differences or args.diagnostic_show_keys) and args.phase not in ('validate', 'all'):
+            raise MigrationError('Diagnostico exige validate/all.')
         opts = cfg.get('options', {})
         owner = args.schema or cfg.get('migration', {}).get('oracle_schema')
         if args.database:
@@ -89,6 +101,8 @@ def main(argv=None):
             raise MigrationError('--resume exige --phase migrate e o mesmo diretório/plano.')
         work = args.work_dir or Path(opts.get('work_dir', 'migration_work'))
         common = ['--work-dir', str(work), '--parallel', str(parallel)]
+        segments = args.segments_per_table if args.segments_per_table is not None else opts.get('segments_per_table', 1)
+        common += ['--segments-per-table', str(segments)]
         sizes = [('batch_size', '--batch-size', 500), ('blob_batch_size', '--blob-batch-size', 50),
                  ('max_batch_bytes', '--max-batch-bytes', 8 * 1024 * 1024),
                  ('max_connections', '--max-connections', 10),
@@ -136,6 +150,20 @@ def main(argv=None):
             parameters = [command] + common
             if command in ('assess', 'compare'):
                 parameters += selection
+            if command == 'assess':
+                if args.inventory_owners:
+                    parameters += ['--inventory-owners', ','.join(args.inventory_owners)]
+                if args.inventory_limit is not None:
+                    parameters += ['--inventory-limit', str(args.inventory_limit)]
+            if command == 'validate':
+                if args.diagnose_differences:
+                    parameters += ['--diagnose-differences']
+                if args.diagnostic_show_keys:
+                    parameters += ['--diagnostic-show-keys']
+                for field in ('diagnostic_max_rows', 'diagnostic_samples', 'diagnostic_max_disk_bytes'):
+                    value = getattr(args, field)
+                    if value is not None:
+                        parameters += ['--' + field.replace('_', '-'), str(value)]
             if command == 'run':
                 if args.offline_confirmed:
                     parameters.append('--offline-confirmed')

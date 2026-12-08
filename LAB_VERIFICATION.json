@@ -1,6 +1,6 @@
 {
   "runtime": {
-    "checked_at": "2026-12-08T00:13:20.592536+00:00",
+    "checked_at": "2026-12-08T12:38:51.616866+00:00",
     "checks": [
       {
         "name": "python_3_11_plus",
@@ -34,9 +34,9 @@
     "next_step": "Configure e execute o preflight conectado; bancos nao foram testados."
   },
   "offline": {
-    "at": "2026-12-08T01:26:27.182320+00:00",
+    "at": "2026-12-08T12:38:53.038113+00:00",
     "mode": "offline_selftest",
-    "tests": 83,
+    "tests": 106,
     "failures": 0,
     "errors": 0,
     "skipped": 0,
@@ -46,8 +46,8 @@
   },
   "real_database_integration": "NOT EXECUTED: no lab endpoints configured",
   "pip_check": "No broken requirements found",
-  "windows_setup_script": "executed successfully",
-  "linux_setup_script": "provided; not executed on this host",
+  "windows_setup_script": "Current V3 package manually installed in fresh venv from bundled wheels with --no-index; pip check passed",
+  "linux_setup_script": "Git sh syntax and wrapper checked on Windows; native Linux execution pending",
   "directed_simulation": {
     "passed": 43,
     "failed": 0,
@@ -57,6 +57,7 @@
   "concurrency_repeats": {
     "tests": 9,
     "passed": 9,
-    "note": "3 critical cases repeated 3 times; overlaps main suite."
-  }
+    "note": "Historical base-version evidence; overlaps original suite. New range regressions are included in the current offline count."
+  },
+  "github_actions": "Workflow provided; remote execution not yet verified"
 }

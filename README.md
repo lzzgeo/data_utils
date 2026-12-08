@@ -102,3 +102,13 @@ O teste `test_integration` fica **ignorado por padrão**, com motivo explícito.
 5. Os objetos do destino são deixados para inspeção; a ferramenta não executa limpeza automática. Repetições exigem outro database de laboratório vazio ou limpeza manual revisada.
 
 A homologação real permanece pendente até esse teste passar nos bancos/versionamentos escolhidos. Veja [REFERENCIAS.md](REFERENCIAS.md) e [CHANGELOG.md](CHANGELOG.md).
+
+
+## Executar no servidor Linux
+
+Veja [LINUX.md](LINUX.md) para instalação offline, configuração e testes no servidor Oracle, MySQL ou em um host auxiliar. O pacote inclui wheels Linux x86_64/CPython 3.12/glibc 2.28+ e Windows x64/CPython 3.12 em pastas separadas. Execução nativa Linux e homologação com bancos reais permanecem pendentes.
+
+
+## Incrementos de assessment, validacao e carga por faixas
+
+Veja [MELHORIAS_V3.md](MELHORIAS_V3.md): inventario com acoes por objeto, diagnostico protegido por PK/coluna, carga experimental por faixas de PK inteira, previa SQL Oracle/MySQL e workflow de testes Linux/Windows. O novo inventario nao amplia a carga para varios owners nem implementa CDC ou conversao completa de aplicacao.

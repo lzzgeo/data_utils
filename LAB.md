@@ -1,6 +1,6 @@
 # Laboratório: instalação, diagnóstico e teste de migração
 
-Este roteiro prepara um teste **Oracle 19c+ → MySQL 8.0+/8.4**, offline e com bancos descartáveis. A instalação e os testes locais foram exercitados com Windows x64/Python 3.12. A conexão e a homologação Oracle/MySQL reais ainda dependem de endpoints, TLS e contas de laboratório fornecidos pelo operador. Linux possui instalador equivalente, mas não foi executado nesta máquina.
+Este roteiro prepara um teste **Oracle 19c+ → MySQL 8.0+/8.4**, offline e com bancos descartáveis. A instalação e os testes locais foram exercitados com Windows x64/Python 3.12. A conexão e a homologação Oracle/MySQL reais ainda dependem de endpoints, TLS e contas de laboratório fornecidos pelo operador. Para executar no servidor de origem, destino ou auxiliar Linux, siga LINUX.md. A execução nativa Linux ainda não foi homologada nesta máquina Windows.
 
 ## 1. Instalar em ambiente isolado
 
@@ -12,7 +12,7 @@ Windows PowerShell, dentro do repositório:
 .\setup_lab.ps1 -Python 'C:\caminho\python.exe'
 ```
 
-Linux, com Python 3.11+ e módulo venv disponíveis:
+Linux, com Python 3.11+ e módulo venv disponíveis (wheels offline incluídos para CPython 3.12/x86_64/glibc 2.28+):
 
 ```sh
 sh ./setup_lab.sh

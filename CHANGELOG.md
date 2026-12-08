@@ -51,3 +51,13 @@ A versão 2 foi publicada na branch `improve/assessment-safe-batches` de `geniva
 - Casos offline ampliados para workers isolados, falhas simultâneas, resposta de commit perdida, cancelamento, filas maiores que o pool, LOBs, origem alterada e FK circular (geração/barreira).
 - Homologação real e divisão de uma mesma tabela em faixas permanecem pendentes. Não foi adicionada a direção MySQL→Oracle.
 - Verificação local: 83 testes offline aprovados, 43 cenários dirigidos aprovados e repetição de 9 testes críticos de concorrência sem falhas. As baterias se sobrepõem; não somar como testes independentes.
+
+
+## 2026-12-08 - Incrementos para laboratorio
+
+- Inventario visivel por owner, dependencias, grants e Scheduler jobs, acoes por objeto e cobertura explicita em JSON/HTML/CSV.
+- Diagnostico opcional de diferencas por PK/coluna com hashes HMAC efemeros, limites de disco/linhas e sem reparo.
+- Carga experimental por faixas persistidas para PK NUMBER inteira simples, sem LOBs; journal por faixa, SCN compartilhado, limites globais e barreira antes do DDL final.
+- Previa offline de SELECT/CREATE VIEW Oracle->MySQL com SQLGlot fixado; nenhum SQL aplicado automaticamente.
+- Workflow de testes Linux/Windows (execucao remota pendente); pacote inclui wheels para os dois sistemas.
+- CDC, streaming de LOB grande, conversao procedural completa e homologacao com bancos reais permanecem pendentes.

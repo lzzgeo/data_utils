@@ -171,6 +171,14 @@ def limited_batches(cursor, batch_rows, max_bytes):
 def target_digest(target, table, schema, max_bytes):
     from pymysql.cursors import SSCursor
     columns = ','.join(quoted(c['column_name'], 'mysql') for c in table['columns'])
+    conditions, params = [], []
+    segment = table.get('_segment')
+    if segment:
+        for bound, operator in [('lower', '>='), ('upper', '<')]:
+            if segment[bound] is not None:
+                conditions.append(quoted(table['primary_key'][0], 'mysql') + ' ' + operator + ' %s')
+                params.append(decimal.Decimal(segment[bound]))
+    where = ' WHERE ' + ' AND '.join(conditions) if conditions else ''
     lob_columns = [c for c in table['columns'] if c['data_type'] in ('CLOB', 'NCLOB', 'BLOB')]
     if lob_columns:
         measures = ','.join('MAX(OCTET_LENGTH(' + quoted(c['column_name'], 'mysql') + '))' for c in lob_columns)
@@ -181,7 +189,7 @@ def target_digest(target, table, schema, max_bytes):
                 raise MigrationError('LOB de destino excede orçamento de validação.')
     result = Digest()
     with closing(target.cursor(SSCursor)) as cur:
-        cur.execute(f'SELECT {columns} FROM {quoted(schema, "mysql")}.{quoted(table["table_name"], "mysql")}')
+        cur.execute(f'SELECT {columns} FROM {quoted(schema, "mysql")}.{quoted(table["table_name"], "mysql")}' + where, tuple(params))
         for batch, _ in limited_batches(cur, 100, max_bytes):
             for row in batch:
                 result.add(row)
@@ -203,6 +211,12 @@ def source_select(table, owner, scn, key=None, last_key=None):
     from migration_options import filter_sql
     conditions, filter_binds = filter_sql(table)
     binds.update(filter_binds)
+    if table.get('_segment'):
+        for bound, operator in [('lower', '>='), ('upper', '<')]:
+            value = table['_segment'][bound]
+            if value is not None:
+                conditions.append(quoted(key or table['primary_key'][0], 'oracle') + ' ' + operator + ' :segment_' + bound)
+                binds['segment_' + bound] = decimal.Decimal(value)
     if key:
         if last_key is not None:
             conditions.append(f'{quoted(key, "oracle")} > :last_key')
@@ -221,22 +235,36 @@ def copy_table(source, target, journal, table, owner, schema, scn, batch_rows, m
     guard()
     name = table['table_name']
     key = resumable_key(table)
-    state = journal.get('table:' + name)
+    segment = table.get('_segment')
+    entry = ('segment:' + name + ':' + str(segment['id'])) if segment else 'table:' + name
+    state = journal.get(entry)
     if state is None:
-        if table_exists(target, schema, name):
-            raise MigrationError('Tabela preexistente sem registro de propriedade: ' + name)
-        state = {'phase': 'creating', 'started_at': now(), 'digest': Digest().report(),
-                 'last_key': None, 'bytes': 0, 'chunks': 0, 'seconds': 0}
-        journal.put('table:' + name, state)
-        guard()
-        target.commit()
-        guard()
-        with target.cursor() as cur:
-            cur.execute(make_ddl(table, schema))
-        state.update(phase='loading', ddl_hash=ddl_hash(target, schema, name))
-        journal.put('table:' + name, state)
-        guard()
-        target.commit()
+        if segment:
+            parent = journal.get('table:' + name)
+            if not parent or parent.get('mode') != 'segmented' or parent['phase'] != 'loading' or segment not in parent['segments']:
+                raise MigrationError('Faixa sem plano/journal de tabela compativel.')
+            state = {'phase': 'loading', 'started_at': now(), 'digest': Digest().report(),
+                     'last_key': None, 'bytes': 0, 'chunks': 0, 'seconds': 0, 'ddl_hash': parent['ddl_hash']}
+            journal.put(entry, state)
+            guard()
+            target.commit()
+        else:
+            if table_exists(target, schema, name):
+                raise MigrationError('Tabela preexistente sem registro de propriedade: ' + name)
+            state = {'phase': 'creating', 'started_at': now(), 'digest': Digest().report(),
+                     'last_key': None, 'bytes': 0, 'chunks': 0, 'seconds': 0}
+            journal.put(entry, state)
+            guard()
+            target.commit()
+            guard()
+            with target.cursor() as cur:
+                cur.execute(make_ddl(table, schema))
+            state.update(phase='loading', ddl_hash=ddl_hash(target, schema, name))
+            journal.put(entry, state)
+            guard()
+            target.commit()
+    elif not segment and state.get('mode') == 'segmented':
+        raise MigrationError('Retome a carga segmentada com --segments-per-table original.')
     elif state['phase'] == 'creating':
         raise MigrationError('DDL com resultado incerto; conferir objeto e journal manualmente: ' + name)
     if state['ddl_hash'] != ddl_hash(target, schema, name):
@@ -275,7 +303,7 @@ def copy_table(source, target, journal, table, owner, schema, scn, batch_rows, m
                     position = [c['column_name'] for c in table['columns']].index(key)
                     state['last_key'] = format(decimal.Decimal(batch[-1][position]), 'f')
                     guard()
-                    journal.put('table:' + name, state)
+                    journal.put(entry, state)
                     # Rows and checkpoint are committed together. Uncertain COMMIT is reconciled on resume.
                     target.commit()
                     event('chunk_committed', name, rows=state['digest']['count'], chunks=state['chunks'], bytes=state['bytes'])
@@ -285,7 +313,7 @@ def copy_table(source, target, journal, table, owner, schema, scn, batch_rows, m
             raise MigrationError('Validação de conteúdo falhou: ' + name)
         state.update(phase='loaded', finished_at=now())
         guard()
-        journal.put('table:' + name, state)
+        journal.put(entry, state)
         target.commit()
         event('table_loaded', name, rows=state['digest']['count'], bytes=state['bytes'])
         return state
@@ -315,6 +343,11 @@ def apply_schema(target, journal, table, schema, sql, event):
 
 def execute(args, assessment, execution_plan, source, target, fresh):
     check_binding(assessment, fresh)
+    segments = int(getattr(args, 'segments_per_table', 1))
+    if segments > 1:
+        from segmented_migration import require_segmentable
+        for table in assessment['source']['tables']:
+            require_segmentable(table)
     work, schema = args.work_dir, assessment['target']['schema']
     work.mkdir(parents=True, exist_ok=True)
     def event(kind, table=None, **fields):
@@ -369,15 +402,21 @@ def execute(args, assessment, execution_plan, source, target, fresh):
                 cur.execute('SELECT @@max_allowed_packet')
                 packet_limit = int(cur.fetchone()[0])
             from parallel_migration import resources, load_tables
-            limits = resources(args, len(assessment['source']['tables']), packet_limit)
+            limits = resources(args, segments if segments > 1 else len(assessment['source']['tables']), packet_limit)
             report['resources'] = limits
+            report['resources']['segments_per_table'] = segments
             def completed(table, state):
                 summary = {k: v for k, v in state.items() if k != 'last_key'}
                 summary['table'] = table['table_name']
                 summary['insert_rows_per_second'] = state['digest']['count'] / max(state['seconds'], 0.001)
                 report['tables'] = [x for x in report['tables'] if x['table'] != table['table_name']] + [summary]
                 write_json(manifest_path, report)
-            if limits['workers'] > 1:
+            if segments > 1:
+                from segmented_migration import copy_segmented
+                for table in assessment['source']['tables']:
+                    state = copy_segmented(args, assessment, report, source, target, journal, table, binding, event, limits)
+                    completed(table, state)
+            elif limits['workers'] > 1:
                 load_tables(args, assessment, report, target, binding, event, completed, limits)
                 target.rollback()  # Refresh the coordinator's MVCC view after worker commits.
             else:
@@ -464,7 +503,19 @@ def validate(args, assessment, execution_plan, source, target):
             results.append({'table': table['table_name'], 'pass': observed == state['digest'] and same_ddl,
                             'content_matches': observed == state['digest'], 'schema_matches': same_ddl,
                             'observed': observed, 'expected': state['digest']})
+            if getattr(args, 'diagnose_differences', False) and observed != state['digest']:
+                if not same_ddl:
+                    results[-1]['diagnostic'] = dict(status='unsupported', complete=False, reason='target_schema_changed')
+                else:
+                    try:
+                        from validation_diagnostics import diagnose_table
+                        results[-1]['diagnostic'] = diagnose_table(source, target, table, assessment['source']['owner'],
+                            assessment['target']['schema'], report['snapshot_scn'], args)
+                    except Exception as exc:
+                        results[-1]['diagnostic'] = dict(status='error', complete=False, **safe_error(exc))
         target.rollback()
     write_json(args.work_dir / 'validation.json', {'at': now(), 'pass': all(x['pass'] for x in results), 'checks': results})
+    from migration_reports import report_workspace
+    report_workspace(args.work_dir, kinds=['validation'])
     if not all(x['pass'] for x in results):
         raise MigrationError('Validação encontrou divergências.')
