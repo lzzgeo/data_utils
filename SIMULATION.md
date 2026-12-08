@@ -5,7 +5,7 @@
 .\.venv\Scripts\python.exe lab.py selftest --output lab-results\offline
 ```
 
-O primeiro comando executa 22 cenários dirigidos, com rede desabilitada por guarda no processo. Usa uma origem Oracle controlada e um adaptador transacional SQLite em memória. Não exige hosts, contas ou bancos Oracle/MySQL. O segundo executa a bateria offline completa. As duas baterias se sobrepõem e seus totais não devem ser somados como testes independentes.
+O primeiro comando executa 43 cenários dirigidos, com rede desabilitada por guarda no processo. Usa uma origem Oracle controlada e adaptadores transacionais SQLite em memória e arquivo, com threads reais nos cenários paralelos. Não exige hosts, contas ou bancos Oracle/MySQL. O segundo executa a bateria offline completa. As duas baterias se sobrepõem e seus totais não devem ser somados como testes independentes.
 
 ## Evidências
 

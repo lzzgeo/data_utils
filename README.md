@@ -4,7 +4,9 @@ Atualização: interface `migration_tool.py` com YAML, comparação e HTML, filt
 
 **Comece pelo [roteiro de laboratório](LAB.md)**: instaladores Windows/Linux, dependências fixadas, `lab.py doctor`, `lab.py selftest`, fixtures ampliadas e teste de integração com evidências persistentes. A preparação local foi testada em ambiente isolado; homologação com bancos reais permanece pendente.
 
-**Sem laboratório?** Execute os [cenários simulados](SIMULATION.md): 22 casos dirigidos com origem controlada, transações SQLite, rede desabilitada e relatórios locais por cenário.
+**Sem laboratório?** Execute os [cenários simulados](SIMULATION.md): 43 casos dirigidos com origem controlada, transações SQLite, rede desabilitada e relatórios locais por cenário.
+
+**Paralelismo por tabela implementado:** padrão de 2 workers, conexões isoladas, SCN comum, fila para grandes/pequenas e limites de recursos. Veja [uso e limites](PARALLEL.md). Ainda precisa de homologação com Oracle/MySQL reais.
 
 Incremento local sobre `lzzgeo/data_utils`, em Python 3.11+, com referência conceitual ao projeto `e-dot/oracle2mysql`. Faz **cópia offline de tabelas selecionadas Oracle → MySQL**. Não implementa todo o prompt de migração bidirecional. Nenhuma migração real foi executada durante o desenvolvimento desta versão.
 

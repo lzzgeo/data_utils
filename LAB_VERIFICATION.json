@@ -34,9 +34,9 @@
     "next_step": "Configure e execute o preflight conectado; bancos nao foram testados."
   },
   "offline": {
-    "at": "2026-12-08T00:41:29.437310+00:00",
+    "at": "2026-12-08T01:26:27.182320+00:00",
     "mode": "offline_selftest",
-    "tests": 62,
+    "tests": 83,
     "failures": 0,
     "errors": 0,
     "skipped": 0,
@@ -49,9 +49,14 @@
   "windows_setup_script": "executed successfully",
   "linux_setup_script": "provided; not executed on this host",
   "directed_simulation": {
-    "passed": 22,
+    "passed": 43,
     "failed": 0,
     "external_database_connections": false,
     "overlaps_offline_selftest": true
+  },
+  "concurrency_repeats": {
+    "tests": 9,
+    "passed": 9,
+    "note": "3 critical cases repeated 3 times; overlaps main suite."
   }
 }

@@ -165,9 +165,9 @@ credentials:
             self.assertEqual(frontend.main(['-c', 'not-read.yaml', '--phase', 'all', '--dry-run']), 0)
             cli.assert_not_called()
 
-    def test_unsafe_legacy_phases_and_parallel_are_explicitly_blocked(self):
+    def test_unsafe_legacy_phases_and_invalid_parallel_are_blocked(self):
         with patch.object(frontend, 'load_config', return_value={}), patch.object(frontend, 'migrate') as cli:
-            for parameters in [['--phase', 'apply'], ['--phase', 'migrate', '--parallel', '4']]:
+            for parameters in [['--phase', 'apply'], ['--phase', 'migrate', '--parallel', '0']]:
                 self.assertEqual(frontend.main(['-c', 'not-read.yaml'] + parameters), 2)
             cli.assert_not_called()
 

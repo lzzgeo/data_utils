@@ -46,6 +46,12 @@ def report_workspace(work, kinds=None):
                 if not any(x['table'] == table for x in data['tables']):
                     records.append([table, 'parcial', progress['rows'], progress['chunks'], progress['bytes']])
             note = 'Execução: ' + data['status'] + '. Journal MySQL é a fonte do checkpoint confirmado; o relatório local pode ficar atrás após uma queda.'
+            if data.get('resources'):
+                note += ' Workers: ' + str(data['resources']['workers']) + '.'
+            if data.get('table_errors'):
+                note += ' Falhas nesta tentativa: ' + ', '.join(x['table'] + ' (' + x['error_type'] + ')' for x in data['table_errors']) + '.'
+            if data.get('pending_tables'):
+                note += ' Ainda nao iniciadas: ' + ', '.join(data['pending_tables']) + '.'
         elif kind == 'validation':
             headers = ['Tabela', 'Aprovada no escopo', 'Conteúdo', 'Estrutura']
             records = [[x['table'], x['pass'], x.get('content_matches'), x.get('schema_matches')] for x in data['checks']]

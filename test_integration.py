@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
 
@@ -24,6 +25,13 @@ class LiveIntegration(unittest.TestCase):
         configured_work = os.environ.get('MIGRATOR_LAB_WORK_DIR')
         with (nullcontext(configured_work) if configured_work else tempfile.TemporaryDirectory()) as tmp:
             common = ['--work-dir', tmp]
+            for variable, flag, default in [
+                    ('MIGRATOR_LAB_MAX_CONNECTIONS', '--max-connections', '10'),
+                    ('MIGRATOR_LAB_TOTAL_BYTES', '--max-total-batch-bytes', '33554432'),
+                    ('MIGRATOR_LAB_BATCH_BYTES', '--max-batch-bytes', '8388608'),
+                    ('MIGRATOR_LAB_CALL_TIMEOUT', '--db-call-timeout-ms', '60000'),
+                    ('MIGRATOR_LAB_LOB_ROWS', '--blob-batch-size', '50')]:
+                common += [flag, os.environ.get(variable, default)]
             selection = ['--rawtochar', 'Y'] if os.environ.get('MIGRATOR_LAB_RAW_UUID') == '1' else []
             if os.environ.get('MIGRATOR_LAB_ALLOW_CASE_FOLDING') == '1':
                 selection.append('--allow-case-folding')
@@ -32,21 +40,26 @@ class LiveIntegration(unittest.TestCase):
             self.assertEqual(m.main(['generate'] + common), 0)
             original = r.copy_table
             injected = [False]
-            def interrupt(*args):
+            injection_lock = threading.Lock()
+            def interrupt(*args, **kwargs):
                 args = list(args)
                 normal_event = args[-1]
                 def event(kind, table, **fields):
                     normal_event(kind, table, **fields)
-                    if kind == 'chunk_committed' and not injected[0]:
-                        injected[0] = True
+                    with injection_lock:
+                        fail = kind == 'chunk_committed' and not injected[0]
+                        if fail:
+                            injected[0] = True
+                    if fail:
                         raise ConnectionError('Injected interruption after durable chunk')
                 args[-1] = event
-                return original(*args)
+                return original(*args, **kwargs)
+            parallel = ['--parallel', os.environ.get('MIGRATOR_LAB_PARALLEL', '2')]
             with patch.object(r, 'copy_table', side_effect=interrupt):
-                self.assertEqual(m.main(['run', '--offline-confirmed', '--batch-size', '2'] + common), 1)
+                self.assertEqual(m.main(['run', '--offline-confirmed', '--batch-size', '2'] + parallel + common), 1)
             first = json.loads((Path(tmp) / 'run.json').read_text())
             self.assertTrue(injected[0], 'Fixture requires a numeric PK and at least one row')
-            self.assertEqual(m.main(['run', '--resume', '--offline-confirmed', '--batch-size', '2'] + common), 0)
+            self.assertEqual(m.main(['run', '--resume', '--offline-confirmed', '--batch-size', '2'] + parallel + common), 0)
             final = json.loads((Path(tmp) / 'run.json').read_text())
             self.assertEqual(first['snapshot_scn'], final['snapshot_scn'])
             self.assertEqual(m.main(['validate'] + common), 0)

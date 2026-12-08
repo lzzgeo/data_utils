@@ -97,8 +97,8 @@ test_live_comparison_only_reads_and_reports_limited_scope (test_tool_features.Fe
 test_quoted_text_is_a_value_never_sql (test_tool_features.FeatureTests.test_quoted_text_is_a_value_never_sql) ... ok
 test_report_command_is_local_without_connections (test_tool_features.FeatureTests.test_report_command_is_local_without_connections) ... Concluído: report
 ok
-test_unsafe_legacy_phases_and_parallel_are_explicitly_blocked (test_tool_features.FeatureTests.test_unsafe_legacy_phases_and_parallel_are_explicitly_blocked) ... Bloqueado: Fases isoladas apply/post-apply foram substituídas por migrate, que exige assessment/plano e executa a ordem correta.
-Bloqueado: Esta integração usa um worker com retomada transacional; configure parallel_tables: 1. Paralelismo de carga ainda não foi homologado.
+test_unsafe_legacy_phases_and_invalid_parallel_are_blocked (test_tool_features.FeatureTests.test_unsafe_legacy_phases_and_invalid_parallel_are_blocked) ... Bloqueado: Fases isoladas apply/post-apply foram substituídas por migrate, que exige assessment/plano e executa a ordem correta.
+Bloqueado: parallel_tables deve estar entre 1 e 8.
 ok
 test_uuid_only_raw16_and_short_values_are_not_silently_accepted (test_tool_features.FeatureTests.test_uuid_only_raw16_and_short_values_are_not_silently_accepted) ... ok
 test_yaml_object_construction_is_rejected (test_tool_features.FeatureTests.test_yaml_object_construction_is_rejected) ... ok
@@ -119,9 +119,30 @@ test_destination_schema_change_is_detected (test_simulated_data.SyntheticDataTes
 test_expired_snapshot_does_not_get_replaced_on_resume (test_simulated_data.SyntheticDataTests.test_expired_snapshot_does_not_get_replaced_on_resume) ... ok
 test_roundtrip_decimal_unicode_null_datetime_binary_uuid (test_simulated_data.SyntheticDataTests.test_roundtrip_decimal_unicode_null_datetime_binary_uuid) ... ok
 test_thousand_rows_resume_without_duplicates (test_simulated_data.SyntheticDataTests.test_thousand_rows_resume_without_duplicates) ... ok
+test_cancellation_waits_for_workers_and_releases_locks (test_parallel.ParallelTests.test_cancellation_waits_for_workers_and_releases_locks) ... ok
+test_circular_fk_sql_is_delayed_until_all_data_is_loaded (test_parallel.ParallelTests.test_circular_fk_sql_is_delayed_until_all_data_is_loaded) ... ok
+test_composite_primary_key_retains_both_columns_without_partial_checkpoint (test_parallel.ParallelTests.test_composite_primary_key_retains_both_columns_without_partial_checkpoint) ... ok
+test_empty_tables_succeed_in_parallel (test_parallel.ParallelTests.test_empty_tables_succeed_in_parallel) ... ok
+test_foreign_environment_worker_is_rejected_before_copy (test_parallel.ParallelTests.test_foreign_environment_worker_is_rejected_before_copy) ... ok
+test_indexes_and_foreign_keys_wait_for_all_tables (test_parallel.ParallelTests.test_indexes_and_foreign_keys_wait_for_all_tables) ... ok
+test_lob_tables_use_smaller_batches_with_global_payload_budget (test_parallel.ParallelTests.test_lob_tables_use_smaller_batches_with_global_payload_budget) ... ok
+test_lost_coordinator_lock_is_detected (test_parallel.ParallelTests.test_lost_coordinator_lock_is_detected) ... ok
+test_many_small_tables_keep_connection_usage_bounded (test_parallel.ParallelTests.test_many_small_tables_keep_connection_usage_bounded) ... ok
+test_new_source_rows_do_not_change_the_shared_snapshot (test_parallel.ParallelTests.test_new_source_rows_do_not_change_the_shared_snapshot) ... ok
+test_one_failure_allows_inflight_table_to_finish_but_does_not_start_pending (test_parallel.ParallelTests.test_one_failure_allows_inflight_table_to_finish_but_does_not_start_pending) ... ok
+test_parallel_commit_reply_loss_is_reconciled_on_resume (test_parallel.ParallelTests.test_parallel_commit_reply_loss_is_reconciled_on_resume) ... ok
+test_resume_revalidates_completed_table_without_reloading_it (test_parallel.ParallelTests.test_resume_revalidates_completed_table_without_reloading_it) ... ok
+test_same_table_cannot_be_owned_by_two_connections (test_parallel.ParallelTests.test_same_table_cannot_be_owned_by_two_connections) ... ok
+test_text_primary_key_uses_table_transaction_and_resumes (test_parallel.ParallelTests.test_text_primary_key_uses_table_transaction_and_resumes) ... ok
+test_two_failures_are_aggregated_and_resume_has_no_duplicates (test_parallel.ParallelTests.test_two_failures_are_aggregated_and_resume_has_no_duplicates) ... ok
+test_uuid_key_is_copied_in_parallel_without_numeric_checkpoint (test_parallel.ParallelTests.test_uuid_key_is_copied_in_parallel_without_numeric_checkpoint) ... ok
+test_workers_use_distinct_connections_same_scn_and_coordinator_writes_reports (test_parallel.ParallelTests.test_workers_use_distinct_connections_same_scn_and_coordinator_writes_reports) ... ok
+test_fair_lanes_start_one_large_and_one_small_table (test_parallel.SchedulingTests.test_fair_lanes_start_one_large_and_one_small_table) ... ok
+test_global_connection_and_payload_limits (test_parallel.SchedulingTests.test_global_connection_and_payload_limits) ... ok
+test_rac_nodes_can_differ_but_database_cannot (test_parallel.SchedulingTests.test_rac_nodes_can_differ_but_database_cannot) ... ok
 
 ----------------------------------------------------------------------
-Ran 62 tests in 1.009s
+Ran 83 tests in 5.293s
 
 OK
 

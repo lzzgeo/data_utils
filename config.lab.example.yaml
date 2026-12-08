@@ -17,7 +17,10 @@ options:
   batch_size: 2
   blob_batch_size: 2
   max_batch_bytes: 1048576
-  parallel_tables: 1
+  parallel_tables: 2
+  max_connections: 6
+  max_total_batch_bytes: 8388608
+  db_call_timeout_ms: 60000
   preserve_case: true
   raw_to_char: true
 lab:

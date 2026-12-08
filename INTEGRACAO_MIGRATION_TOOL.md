@@ -58,7 +58,7 @@ Por padrão, novos assessments exigem preservação de nomes. Se aceitar normali
 
 ## Limites preservados
 
-- Paralelismo de carga ainda não foi incorporado: configure parallel_tables: 1. Valores maiores são recusados em migrate/all, sem silenciosamente iniciar vários workers com estados inconsistentes.
+- Paralelismo por tabela foi incorporado com conexões isoladas, journal por tabela e recursos limitados. Configure parallel_tables de 1 a 8; padrão 2. Veja PARALLEL.md. Homologação real permanece pendente.
 - apply/post-apply isolados são recusados: migrate usa a ordem do plano e seu journal, sem aplicar DDL arbitrário por split de ponto e vírgula.
 - Não são herdadas alterações globais de FOREIGN_KEY_CHECKS/UNIQUE_CHECKS, desativação de binlog, limpeza automática ou contagem de linhas rejeitadas como migradas.
 - Relatórios existentes são locais. Filtros podem conter valores de negócio no assessment; proteja o diretório de trabalho. Nenhuma configuração real ou senha é enviada ao GitHub.

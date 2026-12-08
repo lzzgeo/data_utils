@@ -94,4 +94,4 @@ Os dados e o journal são deixados no destino para inspeção. Nova rodada reque
 
 ## O que continua pendente
 
-Homologação dos endpoints reais; Linux; carga paralela; LOB arbitrariamente grande por streaming; migração reversa; CDC; conversão procedural e identity. O laboratório inicial testa somente o subconjunto implementado, com falhas e limites explícitos.
+Homologação dos endpoints reais (incluindo carga paralela); Linux; LOB arbitrariamente grande por streaming; migração reversa; CDC; conversão procedural e identity. O laboratório inicial testa somente o subconjunto implementado, com falhas e limites explícitos.

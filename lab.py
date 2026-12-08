@@ -17,7 +17,7 @@ import migration_core as core
 from migration_tool import load_config
 
 ROOT = Path(__file__).resolve().parent
-OFFLINE_SUITES = ['test_migration', 'test_reliability', 'test_tool_features', 'test_lab', 'test_simulated_data']
+OFFLINE_SUITES = ['test_migration', 'test_reliability', 'test_tool_features', 'test_lab', 'test_simulated_data', 'test_parallel']
 
 
 def runtime_checks():
@@ -66,6 +66,14 @@ def doctor(config=None, connect=False):
             execution_plan = core.plan(assessment)
             checks.append(dict(name='supported_schema_and_target', pass_=execution_plan['ready'],
                                blockers=execution_plan['blockers']))
+            from parallel_migration import resources
+            from types import SimpleNamespace
+            options = cfg.get('options', {})
+            report['execution_resources'] = resources(SimpleNamespace(
+                parallel=options.get('parallel_tables', 2), max_connections=options.get('max_connections', 10),
+                max_batch_bytes=options.get('max_batch_bytes', 8*1024*1024),
+                max_total_batch_bytes=options.get('max_total_batch_bytes', 32*1024*1024)),
+                len(tables), assessment['target'].get('max_allowed_packet', 16*1024*1024))
             scn = core.query(source, 'SELECT current_scn FROM v$database')[0]['current_scn']
             for table in tables:
                 core.identifier(table)
@@ -143,6 +151,12 @@ def main(argv=None):
             os.environ.update(MIGRATOR_LAB='I_ACCEPT_LAB_WRITES', MIGRATOR_LAB_OWNER=cfg['migration']['oracle_schema'],
                               MIGRATOR_LAB_TABLES=','.join(tables), MIGRATOR_LAB_WORK_DIR=str(output / 'migration'),
                               MIGRATOR_LAB_RAW_UUID='1' if cfg.get('options', {}).get('raw_to_char') in (True, 'Y') else '0',
+                              MIGRATOR_LAB_PARALLEL=str(cfg.get('options', {}).get('parallel_tables', 2)),
+                              MIGRATOR_LAB_MAX_CONNECTIONS=str(cfg.get('options', {}).get('max_connections', 10)),
+                              MIGRATOR_LAB_TOTAL_BYTES=str(cfg.get('options', {}).get('max_total_batch_bytes', 33554432)),
+                              MIGRATOR_LAB_BATCH_BYTES=str(cfg.get('options', {}).get('max_batch_bytes', 8388608)),
+                              MIGRATOR_LAB_CALL_TIMEOUT=str(cfg.get('options', {}).get('db_call_timeout_ms', 60000)),
+                              MIGRATOR_LAB_LOB_ROWS=str(cfg.get('options', {}).get('blob_batch_size', 50)),
                               MIGRATOR_LAB_ALLOW_CASE_FOLDING='1' if cfg.get('options', {}).get('preserve_case', True) is False else '0')
         report = run_tests(output, live=args.command == 'integration')
         print(json.dumps(report, ensure_ascii=True))

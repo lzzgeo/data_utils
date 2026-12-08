@@ -368,6 +368,10 @@ def main(argv=None):
     parser.add_argument('--allow-case-folding', action='store_true', help='Aceita normalização de nomes no MySQL; decisão registrada no assessment.')
     parser.add_argument('--blob-batch-size', type=int, default=50)
     parser.add_argument('--batch-size', type=int, default=500)
+    parser.add_argument('--parallel', type=int, default=2, help='Workers por tabela (1 a 8); tabelas nao sao divididas.')
+    parser.add_argument('--max-connections', type=int, default=10, help='Total de conexoes Oracle+MySQL, incluindo coordenador.')
+    parser.add_argument('--max-total-batch-bytes', type=int, default=32 * 1024 * 1024)
+    parser.add_argument('--db-call-timeout-ms', type=int, default=60000)
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--resume', action='store_true', help='Retoma usando journal transacional e SCN original.')
     parser.add_argument('--max-batch-bytes', type=int, default=8 * 1024 * 1024)
@@ -377,6 +381,12 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not 1 <= args.batch_size <= 10000:
         parser.error('batch-size deve estar entre 1 e 10000')
+    if not 1 <= args.parallel <= 8 or not 2 <= args.max_connections <= 64:
+        parser.error('parallel exige 1..8; max-connections exige 2..64')
+    if not 2048 <= args.max_total_batch_bytes <= 2 * 1024 ** 3:
+        parser.error('max-total-batch-bytes deve estar entre 2048 e 2147483648')
+    if not 1000 <= args.db_call_timeout_ms <= 3600000:
+        parser.error('db-call-timeout-ms deve estar entre 1000 e 3600000')
     if not 1 <= args.blob_batch_size <= 10000:
         parser.error('blob-batch-size deve estar entre 1 e 10000')
     if args.command not in ('assess', 'compare') and (args.exclude or args.delta_column or args.delta_from or args.delta_to or args.table_filter or args.rawtochar != 'N' or args.allow_case_folding):
@@ -413,6 +423,7 @@ def dispatch(args, parser):
             if not args.owner or not args.tables:
                 parser.error('assess/compare exigem --owner e --tables (use * para todas)')
             with connections() as (source, target):
+                source.call_timeout = args.db_call_timeout_ms
                 from migration_options import select_tables, apply_options
                 identifier(args.owner)
                 available = [r['table_name'] for r in query(source, 'SELECT table_name FROM all_tables WHERE owner=:owner ORDER BY table_name', {'owner': args.owner})]
@@ -467,6 +478,7 @@ def dispatch(args, parser):
                         raise MigrationError('Suspenda escritas e use --offline-confirmed para carga e retomada.')
                     from reliable_migration import execute
                     with connections() as (source, target):
+                        source.call_timeout = args.db_call_timeout_ms
                         fresh = collect(source, target, assessment['source']['owner'], execution_plan['tables'])
                         from migration_options import apply_options
                         if 'options' in assessment:

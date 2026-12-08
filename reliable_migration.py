@@ -18,6 +18,9 @@ def now():
 
 
 def safe_error(exc):
+    if hasattr(exc, 'table_errors'):
+        return {'error_type': type(exc).__name__, 'vendor_code': None,
+                'hint': 'Falha na carga paralela; consulte table_errors em run.json e preserve o plano para retomar.'}
     code = None
     if exc.args:
         first = exc.args[0]
@@ -39,6 +42,18 @@ def environment_identity(source, target):
     return {'oracle': oracle, 'mysql': {'server_uuid': server_uuid, 'schema': schema}}
 
 
+def same_identity(left, right):
+    if not left or not right:
+        return False
+    def stable(value):
+        value = copy.deepcopy(value)
+        # A RAC service may route workers to different nodes of the same database/PDB.
+        if isinstance(value.get('oracle'), dict):
+            value['oracle'].pop('server_host', None)
+        return value
+    return stable(left) == stable(right)
+
+
 def structure(assessment):
     value = copy.deepcopy(assessment['source'])
     for table in value['tables']:
@@ -48,7 +63,7 @@ def structure(assessment):
 
 
 def check_binding(assessment, fresh):
-    if not assessment.get('identity') or assessment['identity'] != fresh.get('identity'):
+    if not same_identity(assessment.get('identity'), fresh.get('identity')):
         raise MigrationError('Identidade de origem/destino diferente. Refazer assessment; não retomar em outro banco.')
     if structure(assessment) != structure(fresh):
         raise MigrationError('Estrutura Oracle mudou desde o assessment.')
@@ -199,7 +214,11 @@ def source_select(table, owner, scn, key=None, last_key=None):
     return sql, binds
 
 
-def copy_table(source, target, journal, table, owner, schema, scn, batch_rows, max_bytes, event):
+def copy_table(source, target, journal, table, owner, schema, scn, batch_rows, max_bytes, event, control=None):
+    def guard():
+        if control:
+            control()
+    guard()
     name = table['table_name']
     key = resumable_key(table)
     state = journal.get('table:' + name)
@@ -209,11 +228,14 @@ def copy_table(source, target, journal, table, owner, schema, scn, batch_rows, m
         state = {'phase': 'creating', 'started_at': now(), 'digest': Digest().report(),
                  'last_key': None, 'bytes': 0, 'chunks': 0, 'seconds': 0}
         journal.put('table:' + name, state)
+        guard()
         target.commit()
+        guard()
         with target.cursor() as cur:
             cur.execute(make_ddl(table, schema))
         state.update(phase='loading', ddl_hash=ddl_hash(target, schema, name))
         journal.put('table:' + name, state)
+        guard()
         target.commit()
     elif state['phase'] == 'creating':
         raise MigrationError('DDL com resultado incerto; conferir objeto e journal manualmente: ' + name)
@@ -240,6 +262,7 @@ def copy_table(source, target, journal, table, owner, schema, scn, batch_rows, m
             reader.prefetchrows = 0
             reader.execute(sql, binds)
             for batch, size in limited_batches(reader, batch_rows, max_bytes):
+                guard()
                 started = time.monotonic()
                 from migration_options import transform_row
                 batch = [transform_row(table, row) for row in batch]
@@ -251,14 +274,17 @@ def copy_table(source, target, journal, table, owner, schema, scn, batch_rows, m
                 if key:
                     position = [c['column_name'] for c in table['columns']].index(key)
                     state['last_key'] = format(decimal.Decimal(batch[-1][position]), 'f')
+                    guard()
                     journal.put('table:' + name, state)
                     # Rows and checkpoint are committed together. Uncertain COMMIT is reconciled on resume.
                     target.commit()
                     event('chunk_committed', name, rows=state['digest']['count'], chunks=state['chunks'], bytes=state['bytes'])
+        guard()
         observed = target_digest(target, table, schema, max_bytes)
         if observed != expected.report():
             raise MigrationError('Validação de conteúdo falhou: ' + name)
         state.update(phase='loaded', finished_at=now())
+        guard()
         journal.put('table:' + name, state)
         target.commit()
         event('table_loaded', name, rows=state['digest']['count'], bytes=state['bytes'])
@@ -294,6 +320,10 @@ def execute(args, assessment, execution_plan, source, target, fresh):
     def event(kind, table=None, **fields):
         with (work / 'events.jsonl').open('a', encoding='utf-8') as stream:
             stream.write(json.dumps(dict(at=now(), event=kind, table=table, **fields)) + '\n')
+        if kind == 'worker_started':
+            report.setdefault('active_tables', {})[table] = fields['worker_id']
+        elif kind in ('worker_finished', 'worker_failed'):
+            report.setdefault('active_tables', {}).pop(table, None)
         if kind == 'chunk_committed':
             report.setdefault('progress', {})[table] = dict(at=now(), **fields)
             write_json(work / 'run.json', report)
@@ -316,7 +346,7 @@ def execute(args, assessment, execution_plan, source, target, fresh):
             raise MigrationError('Tabela de destino surgiu após o assessment; nenhuma carga iniciada.')
         # Durable intent precedes the first destination DDL.
         write_json(manifest_path, report)
-    if report['identity'] != fresh['identity']:
+    if not same_identity(report['identity'], fresh['identity']):
         raise MigrationError('Identidade do checkpoint difere do ambiente atual.')
     journal = Journal(target, schema, report['journal'])
     binding = {k: report[k] for k in ('run_id', 'plan_hash', 'identity', 'snapshot_scn')}
@@ -328,6 +358,9 @@ def execute(args, assessment, execution_plan, source, target, fresh):
         elif journal.get('run') != binding:
             raise MigrationError('Journal do destino não pertence a esta execução.')
         report.update(status='running', resumed_at=now() if args.resume else None)
+        report['active_tables'] = {}
+        for key in ('table_errors', 'pending_tables'):
+            report.pop(key, None)
         event('run_started', run_id=report['run_id'], resume=args.resume)
         write_json(manifest_path, report)
         try:
@@ -335,21 +368,28 @@ def execute(args, assessment, execution_plan, source, target, fresh):
             with target.cursor() as cur:
                 cur.execute('SELECT @@max_allowed_packet')
                 packet_limit = int(cur.fetchone()[0])
-            max_bytes = min(args.max_batch_bytes, packet_limit // 4)
-            if max_bytes < 1024:
-                raise MigrationError('Orçamento de bytes insuficiente.')
-            for table in assessment['source']['tables']:
-                report['current_table'] = table['table_name']
-                write_json(manifest_path, report)
-                from migration_options import has_lob
-                effective_batch = min(args.batch_size, getattr(args, 'blob_batch_size', 50)) if has_lob(table) else args.batch_size
-                state = copy_table(source, target, journal, table, assessment['source']['owner'], schema,
-                                   report['snapshot_scn'], effective_batch, max_bytes, event)
+            from parallel_migration import resources, load_tables
+            limits = resources(args, len(assessment['source']['tables']), packet_limit)
+            report['resources'] = limits
+            def completed(table, state):
                 summary = {k: v for k, v in state.items() if k != 'last_key'}
                 summary['table'] = table['table_name']
                 summary['insert_rows_per_second'] = state['digest']['count'] / max(state['seconds'], 0.001)
                 report['tables'] = [x for x in report['tables'] if x['table'] != table['table_name']] + [summary]
                 write_json(manifest_path, report)
+            if limits['workers'] > 1:
+                load_tables(args, assessment, report, target, binding, event, completed, limits)
+                target.rollback()  # Refresh the coordinator's MVCC view after worker commits.
+            else:
+                source.call_timeout = int(getattr(args, 'db_call_timeout_ms', 60000))
+                for table in assessment['source']['tables']:
+                    report['current_table'] = table['table_name']
+                    write_json(manifest_path, report)
+                    from migration_options import has_lob
+                    effective_batch = min(args.batch_size, getattr(args, 'blob_batch_size', 50)) if has_lob(table) else args.batch_size
+                    state = copy_table(source, target, journal, table, assessment['source']['owner'], schema,
+                                       report['snapshot_scn'], effective_batch, limits['payload_bytes_per_worker'], event)
+                    completed(table, state)
             report['phase'] = 'schema'
             for generator in (secondary_ddl, foreign_ddl):
                 for table in assessment['source']['tables']:
@@ -373,9 +413,13 @@ def execute(args, assessment, execution_plan, source, target, fresh):
             report.update(status='interrupted' if interrupted else 'failed', **safe_error(exc), failed_at=now())
             if interrupted:
                 report.update(hint='Operacao interrompida pelo operador; preserve checkpoint/plano para retomar.', vendor_code=None)
+            if hasattr(exc, 'table_errors'):
+                report.update(table_errors=exc.table_errors, pending_tables=exc.pending_tables,
+                              hint='Falha na carga paralela. Cargas em voo foram aguardadas; indices/FKs nao foram aplicados.')
             event('run_interrupted' if interrupted else 'run_failed', report.get('current_table'), error_type=type(exc).__name__)
             raise
         finally:
+            report['active_tables'] = {}
             write_json(manifest_path, report)
             lines = ['# Execução ' + report['run_id'], '', 'Estado: ' + report['status'], '',
                      '| Tabela | Linhas | Bytes estimados | Blocos |', '|---|---:|---:|---:|']
@@ -385,6 +429,10 @@ def execute(args, assessment, execution_plan, source, target, fresh):
                       'Tabela atual: ' + str(report.get('current_table') or '—')]
             if report.get('hint'):
                 lines += ['Falha: ' + report['hint'], 'Código do fornecedor: ' + str(report.get('vendor_code'))]
+            for failure in report.get('table_errors', []):
+                lines.append('Tabela com falha: ' + failure['table'] + '; ' + failure['hint'])
+            if report.get('pending_tables'):
+                lines.append('Tabelas ainda nao iniciadas: ' + ', '.join(report['pending_tables']))
             for table, progress in report.get('progress', {}).items():
                 lines.append(f'Último bloco com resposta confirmada em {table}: {progress["rows"]} linhas; {progress["bytes"]} bytes estimados.')
             lines += ['', '## Recuperação', '',
@@ -401,7 +449,7 @@ def validate(args, assessment, execution_plan, source, target):
     report = read_json(args.work_dir / 'run.json')
     if report.get('format') != 2 or report['status'] != 'succeeded' or report['plan_hash'] != fingerprint(execution_plan):
         raise MigrationError('Execução completa vinculada ao plano obrigatório.')
-    if environment_identity(source, target) != report['identity']:
+    if not same_identity(environment_identity(source, target), report['identity']):
         raise MigrationError('Validação apontada para outro ambiente.')
     journal = Journal(target, assessment['target']['schema'], report['journal'])
     expected_binding = {k: report[k] for k in ('run_id', 'plan_hash', 'identity', 'snapshot_scn')}

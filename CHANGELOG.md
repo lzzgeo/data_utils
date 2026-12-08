@@ -40,3 +40,14 @@ A versão 2 foi publicada na branch `improve/assessment-safe-batches` de `geniva
 - Correção de interrupção do operador: rollback do bloco não confirmado, status interrupted e código de saída 130 no CLI.
 - A bateria offline ampliada passou em 62 testes. Os 22 cenários usam parte dessa bateria; não são 84 testes independentes.
 - Somente Oracle→MySQL está implementado; MySQL→Oracle e homologação em engines reais permanecem pendentes.
+
+## Carga paralela por tabela
+
+- Executor com 2 workers por padrão (1..8 configuráveis), conexões próprias por tarefa, SCN original e journal separado por tabela.
+- Fila com uma faixa para tabelas grandes e outras para pequenas; limites globais de conexões e orçamento estimado de buffers, com timeouts de chamadas Oracle.
+- Relatórios gravados só pelo coordenador, locks por tabela e verificação do lock do coordenador nos limites de bloco.
+- Falhas em voo agregadas; novos despachos interrompidos após erro observado; índices/FKs aguardam a conclusão de todas as cargas.
+- Retomada valida tabelas já concluídas e pode mudar concorrência mantendo plano/SCN. PK textual, composta e UUID usam transação integral por tabela.
+- Casos offline ampliados para workers isolados, falhas simultâneas, resposta de commit perdida, cancelamento, filas maiores que o pool, LOBs, origem alterada e FK circular (geração/barreira).
+- Homologação real e divisão de uma mesma tabela em faixas permanecem pendentes. Não foi adicionada a direção MySQL→Oracle.
+- Verificação local: 83 testes offline aprovados, 43 cenários dirigidos aprovados e repetição de 9 testes críticos de concorrência sem falhas. As baterias se sobrepõem; não somar como testes independentes.

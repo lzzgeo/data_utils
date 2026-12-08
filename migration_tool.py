@@ -65,6 +65,9 @@ def main(argv=None):
     parser.add_argument('--max-batch-bytes', type=int)
     parser.add_argument('--rawtochar', choices=['Y', 'N'])
     parser.add_argument('--parallel', '-j', type=int)
+    parser.add_argument('--max-connections', type=int)
+    parser.add_argument('--max-total-batch-bytes', type=int)
+    parser.add_argument('--db-call-timeout-ms', type=int)
     parser.add_argument('--no-truncate', action='store_true', help='Já é a política padrão; não habilita append em tabela existente.')
     parser.add_argument('--profile', action='store_true')
     parser.add_argument('--offline-confirmed', action='store_true')
@@ -79,15 +82,18 @@ def main(argv=None):
             os.environ['MYSQL_DATABASE'] = args.database
         if args.phase in ('apply', 'post-apply'):
             raise MigrationError('Fases isoladas apply/post-apply foram substituídas por migrate, que exige assessment/plano e executa a ordem correta.')
-        parallel = args.parallel if args.parallel is not None else opts.get('parallel_tables', 1)
-        if args.phase in ('migrate', 'all') and parallel != 1:
-            raise MigrationError('Esta integração usa um worker com retomada transacional; configure parallel_tables: 1. Paralelismo de carga ainda não foi homologado.')
+        parallel = args.parallel if args.parallel is not None else opts.get('parallel_tables', 2)
+        if not isinstance(parallel, int) or not 1 <= parallel <= 8:
+            raise MigrationError('parallel_tables deve estar entre 1 e 8.')
         if args.resume and args.phase != 'migrate':
             raise MigrationError('--resume exige --phase migrate e o mesmo diretório/plano.')
         work = args.work_dir or Path(opts.get('work_dir', 'migration_work'))
-        common = ['--work-dir', str(work)]
+        common = ['--work-dir', str(work), '--parallel', str(parallel)]
         sizes = [('batch_size', '--batch-size', 500), ('blob_batch_size', '--blob-batch-size', 50),
-                 ('max_batch_bytes', '--max-batch-bytes', 8 * 1024 * 1024)]
+                 ('max_batch_bytes', '--max-batch-bytes', 8 * 1024 * 1024),
+                 ('max_connections', '--max-connections', 10),
+                 ('max_total_batch_bytes', '--max-total-batch-bytes', 32 * 1024 * 1024),
+                 ('db_call_timeout_ms', '--db-call-timeout-ms', 60000)]
         for field, flag, default in sizes:
             value = getattr(args, field)
             common += [flag, str(value if value is not None else opts.get(field, default))]
