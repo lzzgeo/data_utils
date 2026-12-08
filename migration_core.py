@@ -486,6 +486,9 @@ def dispatch(args, parser):
             write_json(work / 'assessment.json', {'status': 'incomplete', 'missing': [str(exc)]})
         print('Bloqueado: ' + str(exc), file=sys.stderr)
         return 2
+    except KeyboardInterrupt:
+        print('Interrompido pelo operador. Preserve plano/journal e use --resume apos conferir o relatorio.', file=sys.stderr)
+        return 130
     except Exception as exc:
         if args.command == 'assess' and not args.dry_run:
             write_json(work / 'assessment.json', {'status': 'incomplete', 'error_type': type(exc).__name__,

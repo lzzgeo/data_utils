@@ -1,4 +1,3 @@
-Isolated environment: Python 3.12.14 / Windows x64; requirements-lab.lock installed.
 test_digest_mismatch_rolls_back (test_migration.MigrationTests.test_digest_mismatch_rolls_back) ... ok
 test_dry_run_does_not_write_or_connect (test_migration.MigrationTests.test_dry_run_does_not_write_or_connect) ... Assessment somente leitura de origem e destino; nenhum arquivo ou conexão criado em dry-run.
 {
@@ -74,7 +73,9 @@ test_unique_index_and_foreign_keys_are_staged_after_data (test_reliability.Plann
 test_workspace_lock_blocks_second_writer_and_releases (test_reliability.PlannerTests.test_workspace_lock_blocks_second_writer_and_releases) ... ok
 test_checkpoint_failure_before_commit_rolls_back_rows_too (test_reliability.ReliableTests.test_checkpoint_failure_before_commit_rolls_back_rows_too) ... ok
 test_creating_with_ambiguous_ddl_never_blindly_retries (test_reliability.ReliableTests.test_creating_with_ambiguous_ddl_never_blindly_retries) ... ok
+test_duplicate_key_is_not_ignored_or_counted_as_success (test_reliability.ReliableTests.test_duplicate_key_is_not_ignored_or_counted_as_success) ... ok
 test_no_numeric_key_rolls_back_whole_table_on_failure (test_reliability.ReliableTests.test_no_numeric_key_rolls_back_whole_table_on_failure) ... ok
+test_operator_interrupt_rolls_back_uncommitted_rows (test_reliability.ReliableTests.test_operator_interrupt_rolls_back_uncommitted_rows) ... ok
 test_orchestrator_failure_resume_and_validation_reports (test_reliability.ReliableTests.test_orchestrator_failure_resume_and_validation_reports) ... ok
 test_schema_operation_with_uncertain_ddl_blocks_reexecution (test_reliability.ReliableTests.test_schema_operation_with_uncertain_ddl_blocks_reexecution) ... ok
 test_source_disconnect_resumes_at_durable_key_same_scn_no_duplicates (test_reliability.ReliableTests.test_source_disconnect_resumes_at_durable_key_same_scn_no_duplicates) ... ok
@@ -114,10 +115,14 @@ test_missing_configuration_values_are_named_without_values (test_lab.LabTests.te
 test_mysql_plaintext_fallback_is_rejected (test_lab.LabTests.test_mysql_plaintext_fallback_is_rejected) ... ok
 test_offline_doctor_does_not_connect (test_lab.LabTests.test_offline_doctor_does_not_connect) ... ok
 test_selftest_never_imports_live_suite (test_lab.LabTests.test_selftest_never_imports_live_suite) ... ok
+test_destination_schema_change_is_detected (test_simulated_data.SyntheticDataTests.test_destination_schema_change_is_detected) ... ok
+test_expired_snapshot_does_not_get_replaced_on_resume (test_simulated_data.SyntheticDataTests.test_expired_snapshot_does_not_get_replaced_on_resume) ... ok
+test_roundtrip_decimal_unicode_null_datetime_binary_uuid (test_simulated_data.SyntheticDataTests.test_roundtrip_decimal_unicode_null_datetime_binary_uuid) ... ok
+test_thousand_rows_resume_without_duplicates (test_simulated_data.SyntheticDataTests.test_thousand_rows_resume_without_duplicates) ... ok
 
 ----------------------------------------------------------------------
-Ran 56 tests in 0.322s
+Ran 62 tests in 1.009s
 
 OK
 
-Real Oracle/MySQL integration: NOT EXECUTED; laboratory not configured.
+Actual Oracle/MySQL integration: NOT EXECUTED.

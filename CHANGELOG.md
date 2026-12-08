@@ -31,3 +31,12 @@ A versão 2 foi publicada na branch `improve/assessment-safe-batches` de `geniva
 - Executor separado de selftests e de integração real com confirmação de laboratório, leitura oculta de senhas e evidências preservadas.
 - Fixtures com PK/índice de nomes distintos, CLOB/BLOB, RAW(16), decimal exato e horários/microssegundos; scripts de privilégios para revisão/execução manual.
 - Bancos reais, instalação Linux e recuperação operacional no cliente não foram homologados por estes testes locais.
+
+## Cenários sem laboratório externo
+
+- Simulador de 22 cenários dirigidos com rede desabilitada, origem controlada, journal transacional SQLite e relatório HTML/JSON.
+- Corpus sintético com decimal de 38 dígitos, Unicode, NULL, timestamp com microssegundos, binário e RAW→UUID; retomada de 1000 linhas sem duplicação.
+- Testes de estrutura adulterada e erro de snapshot expirado injetado, preservando o SCN original.
+- Correção de interrupção do operador: rollback do bloco não confirmado, status interrupted e código de saída 130 no CLI.
+- A bateria offline ampliada passou em 62 testes. Os 22 cenários usam parte dessa bateria; não são 84 testes independentes.
+- Somente Oracle→MySQL está implementado; MySQL→Oracle e homologação em engines reais permanecem pendentes.

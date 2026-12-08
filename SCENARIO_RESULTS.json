@@ -1,0 +1,313 @@
+{
+  "at": "2026-12-08T00:41:27.577100+00:00",
+  "mode": "offline_simulation",
+  "backend": "Controlled Oracle source and SQLite transactional adapter; not Oracle/MySQL engines",
+  "external_database_connections": false,
+  "real_database_homologation": false,
+  "passed": 22,
+  "failed": 0,
+  "scenarios": [
+    {
+      "id": "S01",
+      "scenario": "Fluxo com falha e retomada",
+      "test": "test_reliability.ReliableTests.test_orchestrator_failure_resume_and_validation_reports",
+      "expected": "Falhar, retomar com mesmo SCN e aprovar validacao.",
+      "passed": true,
+      "seconds": 0.14,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S02",
+      "scenario": "Queda na origem",
+      "test": "test_reliability.ReliableTests.test_source_disconnect_resumes_at_durable_key_same_scn_no_duplicates",
+      "expected": "Conservar 2 linhas; retomar ate 7 sem duplicacao.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S03",
+      "scenario": "Falha antes do commit",
+      "test": "test_reliability.ReliableTests.test_checkpoint_failure_before_commit_rolls_back_rows_too",
+      "expected": "Desfazer linhas e checkpoint do bloco nao confirmado.",
+      "passed": true,
+      "seconds": 0.016,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S04",
+      "scenario": "Resposta do commit perdida",
+      "test": "test_reliability.ReliableTests.test_unknown_commit_outcome_reconciles_destination_journal",
+      "expected": "Reconhecer 4 linhas confirmadas e completar 7 sem repetir.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S05",
+      "scenario": "Interrupcao pelo operador",
+      "test": "test_reliability.ReliableTests.test_operator_interrupt_rolls_back_uncommitted_rows",
+      "expected": "Desfazer INSERT ainda sem checkpoint/commit e permitir retomada.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S06",
+      "scenario": "Chave duplicada",
+      "test": "test_reliability.ReliableTests.test_duplicate_key_is_not_ignored_or_counted_as_success",
+      "expected": "Rejeitar duplicata; nao contar bloco rejeitado como sucesso.",
+      "passed": true,
+      "seconds": 0.016,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S07",
+      "scenario": "Destino adulterado",
+      "test": "test_reliability.ReliableTests.test_target_tampering_blocks_resume_before_inserting",
+      "expected": "Bloquear retomada antes de novos INSERTs.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S08",
+      "scenario": "Estrutura adulterada",
+      "test": "test_simulated_data.SyntheticDataTests.test_destination_schema_change_is_detected",
+      "expected": "Bloquear DDL divergente, conservando as 7 linhas.",
+      "passed": true,
+      "seconds": 0.016,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "rows_unchanged": 7,
+          "schema_drift_blocked": true
+        }
+      ]
+    },
+    {
+      "id": "S09",
+      "scenario": "Snapshot expirado",
+      "test": "test_simulated_data.SyntheticDataTests.test_expired_snapshot_does_not_get_replaced_on_resume",
+      "expected": "Interromper por erro injetado 1555, preservando o SCN original.",
+      "passed": true,
+      "seconds": 0.093,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "snapshot_scn": 12345,
+          "vendor_code": 1555,
+          "new_snapshot_on_resume": false,
+          "result": "failed",
+          "note": "ORA-01555 behavior injected; real Oracle UNDO retention is not tested."
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "scenario": "Tabela sem PK numerica",
+      "test": "test_reliability.ReliableTests.test_no_numeric_key_rolls_back_whole_table_on_failure",
+      "expected": "Desfazer a tabela atual; retomar entre tabelas.",
+      "passed": true,
+      "seconds": 0.016,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S11",
+      "scenario": "Mil linhas com retomada",
+      "test": "test_simulated_data.SyntheticDataTests.test_thousand_rows_resume_without_duplicates",
+      "expected": "Terminar com 1000 linhas e 1000 chaves distintas.",
+      "passed": true,
+      "seconds": 0.078,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "rows_at_interruption": 100,
+          "final_rows": 1000,
+          "distinct_keys": 1000,
+          "duplicate_rows": 0,
+          "source_snapshot": 12345
+        }
+      ]
+    },
+    {
+      "id": "S12",
+      "scenario": "Tipos e conteudo sintetico",
+      "test": "test_simulated_data.SyntheticDataTests.test_roundtrip_decimal_unicode_null_datetime_binary_uuid",
+      "expected": "Preservar decimal de 38 digitos, Unicode, NULL, microssegundos, binario e UUID.",
+      "passed": true,
+      "seconds": 0.016,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "rows": 3,
+          "decimal_exact": true,
+          "unicode_exact": true,
+          "nulls_preserved": true,
+          "timestamp_microseconds": 123456,
+          "binary_exact": true,
+          "uuid": "00112233-4455-6677-8899-aabbccddeeff",
+          "note": "SQLite stores decimal/timestamp as text in this controlled adapter; actual MySQL storage is not tested."
+        }
+      ]
+    },
+    {
+      "id": "S13",
+      "scenario": "LOB grande e limite em bytes",
+      "test": "test_reliability.PlannerTests.test_limits_are_by_bytes_not_only_rows",
+      "expected": "Recusar LOB antes de ler o valor integral e limitar lotes por bytes.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S14",
+      "scenario": "Filtro SQL malicioso",
+      "test": "test_tool_features.FeatureTests.test_arbitrary_sql_and_unbalanced_literals_are_rejected",
+      "expected": "Recusar SQL livre, OR, subconsulta e literais desequilibrados.",
+      "passed": true,
+      "seconds": 0.016,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S15",
+      "scenario": "Filtros com retomada",
+      "test": "test_tool_features.FeatureTests.test_filters_are_binds_combined_with_resume_key",
+      "expected": "Combinar filtros e chave de retomada usando binds.",
+      "passed": true,
+      "seconds": 0.015,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S16",
+      "scenario": "Delta temporal",
+      "test": "test_tool_features.FeatureTests.test_delta_half_open_interval_and_absent_column_fail_closed",
+      "expected": "Usar intervalo semiaberto; bloquear coluna ausente ou periodo invalido.",
+      "passed": true,
+      "seconds": 0.016,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S17",
+      "scenario": "Outro ambiente",
+      "test": "test_reliability.PlannerTests.test_endpoint_change_is_blocked_even_with_same_schema_and_version",
+      "expected": "Recusar banco diferente, mesmo com mesmo nome de schema/versao.",
+      "passed": true,
+      "seconds": 0.015,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S18",
+      "scenario": "DDL com resultado incerto",
+      "test": "test_reliability.ReliableTests.test_schema_operation_with_uncertain_ddl_blocks_reexecution",
+      "expected": "Exigir conciliacao manual; nao repetir DDL cegamente.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S19",
+      "scenario": "PK e indice com nomes diferentes",
+      "test": "test_reliability.PlannerTests.test_pk_index_name_can_differ_from_constraint",
+      "expected": "Usar a associacao real e nao gerar indice duplicado.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S20",
+      "scenario": "Memoria e capacidade",
+      "test": "test_reliability.PlannerTests.test_capacity_is_explicit_estimate_and_insufficient_space_blocks",
+      "expected": "Bloquear espaco informado abaixo da estimativa.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S21",
+      "scenario": "Configuracao YAML maliciosa",
+      "test": "test_tool_features.FeatureTests.test_yaml_object_construction_is_rejected",
+      "expected": "Recusar construcao de objetos Python no YAML.",
+      "passed": true,
+      "seconds": 0.078,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S22",
+      "scenario": "HTML com conteudo especial",
+      "test": "test_tool_features.FeatureTests.test_html_escapes_values_and_has_no_import_side_effect",
+      "expected": "Escapar texto; nao transformar conteudo em script HTML.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    }
+  ],
+  "limitations": [
+    "Driver protocols, Oracle SQL/UNDO/Flashback and MySQL implicit DDL commits are not reproduced by SQLite.",
+    "Filters and generated indexes/FKs are checked as rules/SQL; full execution still needs real engines.",
+    "Synthetic decimal/timestamp storage uses text plus explicit conversion in the adapter.",
+    "Passing a blocking scenario means the expected rejection occurred."
+  ]
+}

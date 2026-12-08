@@ -188,6 +188,30 @@ class ReliableTests(unittest.TestCase):
         self.copy(Source())
         self.assertEqual(self.target.connection.execute('SELECT COUNT(*) FROM ITEMS').fetchone()[0], 7)
 
+    def test_operator_interrupt_rolls_back_uncommitted_rows(self):
+        # An interrupt can arrive after the INSERT but before journal/COMMIT.
+        original_put = self.journal.put
+        def interrupt(name, state):
+            if name == 'table:ITEMS' and state.get('digest', {}).get('count') == 2:
+                raise KeyboardInterrupt()
+            return original_put(name, state)
+        with patch.object(self.journal, 'put', side_effect=interrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                self.copy(Source())
+        self.assertEqual(self.target.connection.execute('SELECT COUNT(*) FROM ITEMS').fetchone()[0], 0)
+        self.assertEqual(self.journal.get('table:ITEMS')['digest']['count'], 0)
+        self.copy(Source())
+        self.assertEqual(self.target.connection.execute('SELECT COUNT(*) FROM ITEMS').fetchone()[0], 7)
+
+    def test_duplicate_key_is_not_ignored_or_counted_as_success(self):
+        import sqlite3
+        source = Source()
+        source.values = [(decimal.Decimal(1),), (decimal.Decimal(1),)]
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.copy(source)
+        self.assertEqual(self.target.connection.execute('SELECT COUNT(*) FROM ITEMS').fetchone()[0], 0)
+        self.assertEqual(self.journal.get('table:ITEMS')['digest']['count'], 0)
+
     def test_creating_with_ambiguous_ddl_never_blindly_retries(self):
         self.journal.put('table:ITEMS', {'phase': 'creating'})
         self.target.commit()

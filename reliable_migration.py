@@ -263,7 +263,7 @@ def copy_table(source, target, journal, table, owner, schema, scn, batch_rows, m
         target.commit()
         event('table_loaded', name, rows=state['digest']['count'], bytes=state['bytes'])
         return state
-    except Exception:
+    except BaseException:
         target.rollback()
         raise
 
@@ -368,9 +368,12 @@ def execute(args, assessment, execution_plan, source, target, fresh):
             for key in ('error_type', 'hint', 'vendor_code', 'failed_at'):
                 report.pop(key, None)
             report.update(status='succeeded', phase='complete', finished_at=now(), current_table=None)
-        except Exception as exc:
-            report.update(status='failed', **safe_error(exc), failed_at=now())
-            event('run_failed', report.get('current_table'), error_type=type(exc).__name__)
+        except BaseException as exc:
+            interrupted = isinstance(exc, (KeyboardInterrupt, SystemExit))
+            report.update(status='interrupted' if interrupted else 'failed', **safe_error(exc), failed_at=now())
+            if interrupted:
+                report.update(hint='Operacao interrompida pelo operador; preserve checkpoint/plano para retomar.', vendor_code=None)
+            event('run_interrupted' if interrupted else 'run_failed', report.get('current_table'), error_type=type(exc).__name__)
             raise
         finally:
             write_json(manifest_path, report)

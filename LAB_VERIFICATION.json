@@ -34,9 +34,9 @@
     "next_step": "Configure e execute o preflight conectado; bancos nao foram testados."
   },
   "offline": {
-    "at": "2026-12-08T00:14:50.714032+00:00",
+    "at": "2026-12-08T00:41:29.437310+00:00",
     "mode": "offline_selftest",
-    "tests": 56,
+    "tests": 62,
     "failures": 0,
     "errors": 0,
     "skipped": 0,
@@ -47,5 +47,11 @@
   "real_database_integration": "NOT EXECUTED: no lab endpoints configured",
   "pip_check": "No broken requirements found",
   "windows_setup_script": "executed successfully",
-  "linux_setup_script": "provided; not executed on this host"
+  "linux_setup_script": "provided; not executed on this host",
+  "directed_simulation": {
+    "passed": 22,
+    "failed": 0,
+    "external_database_connections": false,
+    "overlaps_offline_selftest": true
+  }
 }
