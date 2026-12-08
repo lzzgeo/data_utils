@@ -17,12 +17,12 @@ import migration_core as core
 from migration_tool import load_config
 
 ROOT = Path(__file__).resolve().parent
-OFFLINE_SUITES = ['test_migration', 'test_reliability', 'test_tool_features', 'test_lab', 'test_simulated_data', 'test_parallel', 'test_enhancements', 'test_segments']
+OFFLINE_SUITES = ['test_migration', 'test_reliability', 'test_tool_features', 'test_lab', 'test_simulated_data', 'test_parallel', 'test_enhancements', 'test_segments', 'test_lob_streaming']
 
 
 def runtime_checks():
     checks = [dict(name='python_3_11_plus', pass_=sys.version_info >= (3, 11), version=platform.python_version())]
-    for package, module in [('oracledb', 'oracledb'), ('PyMySQL', 'pymysql'), ('PyYAML', 'yaml')]:
+    for package, module in [('oracledb', 'oracledb'), ('PyMySQL', 'pymysql'), ('PyYAML', 'yaml'), ('mysql-connector-python', 'mysql.connector')]:
         try:
             imported = importlib.import_module(module)
             version = importlib.metadata.version(package)
@@ -51,7 +51,8 @@ def doctor(config=None, connect=False):
         raise core.MigrationError('--connect exige --config.')
     if connect and all(x['pass_'] for x in checks):
         from reliable_migration import environment_identity
-        with core.connections() as (source, target):
+        from lob_streaming import backend_options
+        with core.connections(**backend_options({'options': cfg.get('options', {})})) as (source, target):
             source.call_timeout = 60000
             identity = environment_identity(source, target)
             owner = cfg['migration']['oracle_schema']
@@ -62,7 +63,10 @@ def doctor(config=None, connect=False):
             assessment = core.collect(source, target, owner, tables)
             from migration_options import apply_options
             apply_options(assessment, dict(raw_to_uuid=cfg.get('options', {}).get('raw_to_char') in (True, 'Y'),
-                                          preserve_case=cfg.get('options', {}).get('preserve_case', True)))
+                                          preserve_case=cfg.get('options', {}).get('preserve_case', True),
+                                          lob_mode=cfg.get('options', {}).get('lob_mode', 'bounded'),
+                                          lob_chunk_bytes=cfg.get('options', {}).get('lob_chunk_bytes', 65536),
+                                          lob_max_bytes=cfg.get('options', {}).get('lob_max_bytes', 256*1024*1024)))
             execution_plan = core.plan(assessment)
             checks.append(dict(name='supported_schema_and_target', pass_=execution_plan['ready'],
                                blockers=execution_plan['blockers']))
@@ -157,6 +161,9 @@ def main(argv=None):
                               MIGRATOR_LAB_BATCH_BYTES=str(cfg.get('options', {}).get('max_batch_bytes', 8388608)),
                               MIGRATOR_LAB_CALL_TIMEOUT=str(cfg.get('options', {}).get('db_call_timeout_ms', 60000)),
                               MIGRATOR_LAB_LOB_ROWS=str(cfg.get('options', {}).get('blob_batch_size', 50)),
+                              MIGRATOR_LAB_LOB_MODE=str(cfg.get('options', {}).get('lob_mode', 'bounded')),
+                              MIGRATOR_LAB_LOB_CHUNK=str(cfg.get('options', {}).get('lob_chunk_bytes', 65536)),
+                              MIGRATOR_LAB_LOB_MAX=str(cfg.get('options', {}).get('lob_max_bytes', 256*1024*1024)),
                               MIGRATOR_LAB_ALLOW_CASE_FOLDING='1' if cfg.get('options', {}).get('preserve_case', True) is False else '0')
         report = run_tests(output, live=args.command == 'integration')
         print(json.dumps(report, ensure_ascii=True))

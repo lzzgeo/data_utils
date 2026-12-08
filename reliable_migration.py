@@ -21,11 +21,12 @@ def safe_error(exc):
     if hasattr(exc, 'table_errors'):
         return {'error_type': type(exc).__name__, 'vendor_code': None,
                 'hint': 'Falha na carga paralela; consulte table_errors em run.json e preserve o plano para retomar.'}
-    code = None
+    code = getattr(exc, 'errno', None)
+    code = code if isinstance(code, int) else None
     if exc.args:
         first = exc.args[0]
         value = getattr(first, 'code', first if isinstance(first, int) else None)
-        code = value if isinstance(value, int) else None
+        code = value if isinstance(value, int) else code
     expired = code in (1555, 8180, 8181, 1466, 22924)
     return {'error_type': type(exc).__name__, 'vendor_code': code,
             'hint': ('Snapshot/estrutura Oracle indisponível no SCN original; conciliar o destino e planejar nova execução.'
@@ -169,6 +170,9 @@ def limited_batches(cursor, batch_rows, max_bytes):
 
 
 def target_digest(target, table, schema, max_bytes):
+    if table.get('lob_stream'):
+        from lob_streaming import target_digest as lob_digest
+        return lob_digest(target, table, schema, max_bytes)
     from pymysql.cursors import SSCursor
     columns = ','.join(quoted(c['column_name'], 'mysql') for c in table['columns'])
     conditions, params = [], []
@@ -282,19 +286,28 @@ def copy_table(source, target, journal, table, owner, schema, scn, batch_rows, m
     expected = restore_digest(state['digest'])
     sql, binds = source_select(table, owner, scn, key, state['last_key'])
     columns = ','.join(quoted(c['column_name'], 'mysql') for c in table['columns'])
-    placeholders = ','.join(['%s'] * len(table['columns']))
+    placeholders = ','.join('CONVERT(%s USING utf8mb4)' if table.get('lob_stream') and c['data_type'] in ('CLOB', 'NCLOB') else '%s' for c in table['columns'])
     insert = f'INSERT INTO {quoted(schema, "mysql")}.{quoted(name, "mysql")} ({columns}) VALUES ({placeholders})'
     try:
         with closing(source.cursor()) as reader, target.cursor() as writer:
             reader.arraysize = 1  # Bound Oracle prefetch memory independently of the outgoing batch.
             reader.prefetchrows = 0
             reader.execute(sql, binds)
-            for batch, size in limited_batches(reader, batch_rows, max_bytes):
+            if table.get('lob_stream'):
+                from lob_streaming import stream_batches
+                batches = stream_batches(reader, target, table, max_bytes, control)
+            else:
+                batches = limited_batches(reader, batch_rows, max_bytes)
+            for batch, size in batches:
                 guard()
                 started = time.monotonic()
                 from migration_options import transform_row
                 batch = [transform_row(table, row) for row in batch]
                 writer.executemany(insert, batch)
+                if table.get('lob_stream'):
+                    from lob_streaming import streamed_bytes, verify_row
+                    size += streamed_bytes(batch)
+                    verify_row(target, table, schema, batch[0], max_bytes)
                 for row in batch:
                     expected.add(row)
                 state.update(digest=expected.report(), bytes=state['bytes'] + size,
@@ -407,8 +420,11 @@ def execute(args, assessment, execution_plan, source, target, fresh):
             report['resources']['segments_per_table'] = segments
             def completed(table, state):
                 summary = {k: v for k, v in state.items() if k != 'last_key'}
+                if table.get('lob_stream'):
+                    summary['lob_stream'] = table['lob_stream']
                 summary['table'] = table['table_name']
-                summary['insert_rows_per_second'] = state['digest']['count'] / max(state['seconds'], 0.001)
+                rate_name = 'verified_rows_per_second' if table.get('lob_stream') else 'insert_rows_per_second'
+                summary[rate_name] = state['digest']['count'] / max(state['seconds'], 0.001)
                 report['tables'] = [x for x in report['tables'] if x['table'] != table['table_name']] + [summary]
                 write_json(manifest_path, report)
             if segments > 1:

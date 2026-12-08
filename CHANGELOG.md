@@ -61,3 +61,12 @@ A versão 2 foi publicada na branch `improve/assessment-safe-batches` de `geniva
 - Previa offline de SELECT/CREATE VIEW Oracle->MySQL com SQLGlot fixado; nenhum SQL aplicado automaticamente.
 - Workflow de testes Linux/Windows (execucao remota pendente); pacote inclui wheels para os dois sistemas.
 - CDC, streaming de LOB grande, conversao procedural completa e homologacao com bancos reais permanecem pendentes.
+
+
+## 2026-12-08 - Streaming LOB opt-in
+
+- BLOB/CLOB/NCLOB em partes, offsets UCS-2/UTF-8 estritos, NULL/vazio preservados.
+- Adaptador Connector/Python puro fixado em 26.10.0; dados e journal usam a mesma conexao/transacao.
+- Hash/tamanho e escalares conferidos no destino antes do commit por registro; validacao/retomada/diagnostico tambem incrementais.
+- Profiling inclui distribuicao/unidades dos LOBs; limites configurados e packet continuam obrigatorios.
+- Restrito a PK NUMBER simples, sem retomada dentro do LOB nem combinacao com faixas. Modo bounded continua padrao; bancos reais ainda nao homologados.

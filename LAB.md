@@ -98,3 +98,8 @@ Homologação dos endpoints reais (incluindo carga paralela e instalação no se
 
 
 Evidencia posterior de CI: testes offline em Ubuntu e Windows aprovados para o codigo `7aa971d`. Execucao: https://github.com/genivas/data_utils/actions/runs/48062102132. Isso nao comprova migracao com bancos reais nem instalacao no servidor do cliente.
+
+
+## Laboratorio especifico de LOBs
+
+Veja [LOBS.md](LOBS.md), `config.lab.lobs.example.yaml` e `lab_fixture_lobs.sql`. O modo stream e opt-in, exige PK NUMBER simples e usa um registro completo por transacao. O teste real suporta essa politica pelo YAML; a fixture adicional ainda nao foi executada em Oracle real.

@@ -62,6 +62,9 @@ def main(argv=None):
     parser.add_argument('--table-filter', '--tf', action='append', default=[])
     parser.add_argument('--batch-size', '-b', type=int)
     parser.add_argument('--blob-batch-size', type=int)
+    parser.add_argument('--lob-mode', choices=['bounded', 'stream'])
+    parser.add_argument('--lob-chunk-bytes', type=int)
+    parser.add_argument('--lob-max-bytes', type=int)
     parser.add_argument('--max-batch-bytes', type=int)
     parser.add_argument('--rawtochar', choices=['Y', 'N'])
     parser.add_argument('--parallel', '-j', type=int)
@@ -143,6 +146,13 @@ def main(argv=None):
                 raise MigrationError('preserve_case deve ser booleano.')
             if args.profile:
                 selection.append('--profile')
+            mode = args.lob_mode or opts.get('lob_mode', 'bounded')
+            selection += ['--lob-mode', str(mode)]
+            for field, default in [('lob_chunk_bytes', 65536), ('lob_max_bytes', 256*1024*1024)]:
+                value = getattr(args, field)
+                selection += ['--' + field.replace('_', '-'), str(value if value is not None else opts.get(field, default))]
+        elif args.lob_mode or args.lob_chunk_bytes is not None or args.lob_max_bytes is not None:
+            raise MigrationError('Politica LOB somente no assess; use plano original para carga/retomada.')
         elif args.tables or args.exclude or args.delta_column or args.delta_from or args.delta_to or args.table_filter or args.rawtochar:
             raise MigrationError('Mude seleção/filtros/UUID somente em --phase assess; gere novo plano antes da carga.')
         sequence = ['assess', 'plan', 'generate', 'run', 'validate'] if args.phase == 'all' else [('run' if args.phase == 'migrate' else args.phase)]

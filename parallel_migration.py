@@ -106,7 +106,8 @@ def load_tables(args, assessment, report, target, binding, on_event, on_complete
         name = table['table_name']
         emit('worker_started', name, worker_id=lane)
         try:
-            with core.connections() as (source, destination):
+            from lob_streaming import backend_options
+            with core.connections(**backend_options(assessment)) as (source, destination):
                 source.call_timeout = int(getattr(args, 'db_call_timeout_ms', 60000))
                 if not engine.same_identity(engine.environment_identity(source, destination), report['identity']):
                     raise core.MigrationError('Worker conectado a outro ambiente.')
@@ -117,6 +118,7 @@ def load_tables(args, assessment, report, target, binding, on_event, on_complete
                 with table_lock(destination, schema, name):
                     def guard():
                         check_control(destination, schema, owner_id, cancelled)
+                    guard.cancelled = cancelled.is_set
                     guard()
                     with destination.cursor() as cur:
                         cur.execute('SELECT @@max_allowed_packet')

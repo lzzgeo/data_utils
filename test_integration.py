@@ -33,6 +33,9 @@ class LiveIntegration(unittest.TestCase):
                     ('MIGRATOR_LAB_LOB_ROWS', '--blob-batch-size', '50')]:
                 common += [flag, os.environ.get(variable, default)]
             selection = ['--rawtochar', 'Y'] if os.environ.get('MIGRATOR_LAB_RAW_UUID') == '1' else []
+            if os.environ.get('MIGRATOR_LAB_LOB_MODE') == 'stream':
+                selection += ['--lob-mode', 'stream', '--lob-chunk-bytes', os.environ.get('MIGRATOR_LAB_LOB_CHUNK', '65536'),
+                              '--lob-max-bytes', os.environ.get('MIGRATOR_LAB_LOB_MAX', '268435456')]
             if os.environ.get('MIGRATOR_LAB_ALLOW_CASE_FOLDING') == '1':
                 selection.append('--allow-case-folding')
             self.assertEqual(m.main(['assess', '--owner', owner, '--tables', tables, '--profile'] + selection + common), 0)

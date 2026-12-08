@@ -13,13 +13,21 @@ def capacity_report(source, tables, owner, profile=False, target_free_bytes=None
         if profile:
             ref = quoted(owner, 'oracle') + '.' + quoted(table['table_name'], 'oracle')
             item['profile'] = {'row_count': query(source, 'SELECT COUNT(*) row_count FROM ' + ref)[0]['row_count'],
-                               'lob_max_lengths': {}, 'incompatible_dates': {}}
+                               'lob_max_lengths': {}, 'lob_distribution': {}, 'incompatible_dates': {}}
             for col in table['columns']:
                 name, kind = col['column_name'], col['data_type']
                 field = quoted(name, 'oracle')
                 if kind in ('CLOB', 'NCLOB', 'BLOB'):
-                    item['profile']['lob_max_lengths'][name] = query(source,
-                        f'SELECT MAX(DBMS_LOB.GETLENGTH({field})) max_length FROM {ref}')[0]['max_length']
+                    length = f'DBMS_LOB.GETLENGTH({field})'
+                    stats = query(source, f'SELECT NVL(SUM(CASE WHEN {field} IS NOT NULL THEN 1 ELSE 0 END),0) non_null, '
+                        f'NVL(SUM({length}),0) total_units, MAX({length}) max_length, '
+                        f'NVL(SUM(CASE WHEN {length}=0 THEN 1 ELSE 0 END),0) empty_lobs, '
+                        f'NVL(SUM(CASE WHEN {length}>0 AND {length}<=65536 THEN 1 ELSE 0 END),0) up_to_64k, '
+                        f'NVL(SUM(CASE WHEN {length}>65536 AND {length}<=1048576 THEN 1 ELSE 0 END),0) up_to_1m, '
+                        f'NVL(SUM(CASE WHEN {length}>1048576 THEN 1 ELSE 0 END),0) above_1m FROM {ref}')[0]
+                    item['profile']['lob_max_lengths'][name] = stats['max_length']
+                    item['profile']['lob_distribution'][name] = dict(stats,
+                        unit='bytes' if kind == 'BLOB' else 'Oracle character units; not UTF-8 bytes')
                 if kind == 'DATE' or kind.startswith('TIMESTAMP') and 'TIME ZONE' not in kind:
                     item['profile']['incompatible_dates'][name] = query(source,
                         f"SELECT COUNT(*) bad_dates FROM {ref} WHERE {field} < TIMESTAMP '1000-01-01 00:00:00'")[0]['bad_dates']

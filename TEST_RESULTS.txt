@@ -140,7 +140,7 @@ test_workers_use_distinct_connections_same_scn_and_coordinator_writes_reports (t
 test_fair_lanes_start_one_large_and_one_small_table (test_parallel.SchedulingTests.test_fair_lanes_start_one_large_and_one_small_table) ... ok
 test_global_connection_and_payload_limits (test_parallel.SchedulingTests.test_global_connection_and_payload_limits) ... ok
 test_rac_nodes_can_differ_but_database_cannot (test_parallel.SchedulingTests.test_rac_nodes_can_differ_but_database_cannot) ... ok
-test_partial_file_is_not_emitted_and_no_overwrite (test_enhancements.ConversionTests.test_partial_file_is_not_emitted_and_no_overwrite) ... blocked: C:\Users\GENIVA~2\AppData\Local\Temp\tmpafck8a5s\out\conversion.json
+test_partial_file_is_not_emitted_and_no_overwrite (test_enhancements.ConversionTests.test_partial_file_is_not_emitted_and_no_overwrite) ... blocked: C:\Users\GENIVA~2\AppData\Local\Temp\tmpuc18l2a3\out\conversion.json
 Bloqueado: Use uma nova pasta de saida; arquivos anteriores nao serao substituidos.
 ok
 test_select_view_and_block_procedural_dml_unknown (test_enhancements.ConversionTests.test_select_view_and_block_procedural_dml_unknown) ... ok
@@ -165,8 +165,27 @@ test_integer_ranges_cover_38_digits_sparse_and_negative (test_segments.RangeTest
 test_parallel_ranges_same_scn_no_overlap_bounded_connections (test_segments.RangeTests.test_parallel_ranges_same_scn_no_overlap_bounded_connections) ... ok
 test_reject_ineligible_before_destination_changes (test_segments.RangeTests.test_reject_ineligible_before_destination_changes) ... ok
 test_serial_segment_mode_uses_only_coordinator_pair (test_segments.RangeTests.test_serial_segment_mode_uses_only_coordinator_pair) ... ok
+test_aggregate_budget_cancellation_and_premature_end (test_lob_streaming.StreamTests.test_aggregate_budget_cancellation_and_premature_end) ... ok
+test_blob_uses_bounded_reads_and_fingerprint (test_lob_streaming.StreamTests.test_blob_uses_bounded_reads_and_fingerprint) ... ok
+test_cli_persists_lob_policy_only_during_assess (test_lob_streaming.StreamTests.test_cli_persists_lob_policy_only_during_assess) ... ok
+test_clob_nclob_unicode_offsets_and_split_surrogates (test_lob_streaming.StreamTests.test_clob_nclob_unicode_offsets_and_split_surrogates) ... ok
+test_connector_requires_tls_on_same_connection (test_lob_streaming.StreamTests.test_connector_requires_tls_on_same_connection) ... ok
+test_null_empty_and_incomplete_are_distinct (test_lob_streaming.StreamTests.test_null_empty_and_incomplete_are_distinct) ... ok
+test_plan_blocks_known_profile_above_effective_limit (test_lob_streaming.StreamTests.test_plan_blocks_known_profile_above_effective_limit) ... ok
+test_profile_distinguishes_bytes_and_character_units (test_lob_streaming.StreamTests.test_profile_distinguishes_bytes_and_character_units) ... ok
+test_real_connector_long_data_packet_loop_memory_is_bounded (test_lob_streaming.StreamTests.test_real_connector_long_data_packet_loop_memory_is_bounded) ... ok
+test_stream_policy_is_immutable_and_requires_numeric_pk (test_lob_streaming.StreamTests.test_stream_policy_is_immutable_and_requires_numeric_pk) ... ok
+test_before_commit_failure_rolls_back_data_and_checkpoint (test_lob_streaming.TransactionTests.test_before_commit_failure_rolls_back_data_and_checkpoint) ... ok
+test_changed_destination_lob_blocks_resume (test_lob_streaming.TransactionTests.test_changed_destination_lob_blocks_resume) ... ok
+test_complete_mixed_lobs_null_empty_verified_incrementally (test_lob_streaming.TransactionTests.test_complete_mixed_lobs_null_empty_verified_incrementally) ... ok
+test_corrupt_destination_detected_before_record_commit (test_lob_streaming.TransactionTests.test_corrupt_destination_detected_before_record_commit) ... ok
+test_mid_lob_disconnect_rolls_back_entire_record_then_resumes (test_lob_streaming.TransactionTests.test_mid_lob_disconnect_rolls_back_entire_record_then_resumes) ... ok
+test_packet_and_policy_limits_never_truncate (test_lob_streaming.TransactionTests.test_packet_and_policy_limits_never_truncate) ... ok
+test_snapshot_error_keeps_prior_row_and_never_retries_read_silently (test_lob_streaming.TransactionTests.test_snapshot_error_keeps_prior_row_and_never_retries_read_silently) ... ok
+test_streaming_diagnostic_locates_lob_difference_without_values (test_lob_streaming.TransactionTests.test_streaming_diagnostic_locates_lob_difference_without_values) ... ok
+test_unknown_commit_outcome_no_duplicate_on_resume (test_lob_streaming.TransactionTests.test_unknown_commit_outcome_no_duplicate_on_resume) ... ok
 
 ----------------------------------------------------------------------
-Ran 106 tests in 6.434s
+Ran 125 tests in 6.427s
 
 OK

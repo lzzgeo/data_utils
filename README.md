@@ -115,3 +115,8 @@ Veja [MELHORIAS_V3.md](MELHORIAS_V3.md): inventario com acoes por objeto, diagno
 
 
 Evidencia posterior de CI: testes offline em Ubuntu e Windows aprovados para o codigo `7aa971d`. Execucao: https://github.com/genivas/data_utils/actions/runs/48062102132. Isso nao comprova migracao com bancos reais nem instalacao no servidor do cliente.
+
+
+## LOBs em partes (opt-in)
+
+A nova opcao `lob_mode: stream` usa Connector/Python puro, uma linha por transacao e verificacao SHA-256 incremental antes do commit. Suporta BLOB/CLOB/NCLOB com PK NUMBER simples, preserva NULL/vazio e respeita limites de packet/politica. O modo bounded permanece padrao. Veja [LOBS.md](LOBS.md), incluindo a fixture opcional e homologacao real pendente.

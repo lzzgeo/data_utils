@@ -101,7 +101,7 @@ def required(name):
 
 
 @contextmanager
-def connections():
+def connections(backend="pymysql"):
     try:
         import oracledb
         import pymysql
@@ -113,13 +113,20 @@ def connections():
     oracledb.defaults.fetch_lobs = True
     with closing(oracledb.connect(user=required("ORA_USER"), password=required("ORA_PASSWORD"),
                                   dsn=required("ORA_DSN"), tcp_connect_timeout=10)) as source:
-        with closing(pymysql.connect(host=required("MYSQL_HOST"),
+        if backend == 'connector':
+            from mysql_connector_adapter import connect as destination_connect
+            destination_kwargs = dict(connection_timeout=10, read_timeout=60, write_timeout=60)
+        elif backend == 'pymysql':
+            destination_connect = pymysql.connect
+            destination_kwargs = dict(connect_timeout=10, read_timeout=60, write_timeout=60)
+        else:
+            raise MigrationError('Adaptador MySQL nao suportado.')
+        with closing(destination_connect(host=required("MYSQL_HOST"),
                      port=int(os.environ.get("MYSQL_PORT", "3306")),
                      user=required("MYSQL_USER"), password=required("MYSQL_PASSWORD"),
                      database=required("MYSQL_DATABASE"), charset="utf8mb4", autocommit=False,
-                     connect_timeout=10, read_timeout=60, write_timeout=60,
                      ssl_ca=required("MYSQL_SSL_CA"), ssl_verify_cert=True,
-                     ssl_verify_identity=True)) as target:
+                     ssl_verify_identity=True, **destination_kwargs)) as target:
             # Local configuration only. No global/system parameter changes.
             with target.cursor() as cur:
                 cur.execute("SHOW SESSION STATUS LIKE 'Ssl_cipher'")
@@ -219,6 +226,15 @@ def plan(assessment):
         if any((t.get('profile') or {}).get('incompatible_dates', {}).values()):
             blockers.append(t['table'] + ': datas fora do intervalo alvo MySQL.')
     target = assessment["target"]
+    for table in assessment['source']['tables']:
+        if not table.get('lob_stream'):
+            continue
+        cap = min(table['lob_stream']['max_bytes_per_row'], int(target.get('max_allowed_packet', 16*1024*1024)) - 65536)
+        if cap < 1024:
+            blockers.append(table['table_name'] + ': packet insuficiente para LOB streaming.')
+        profile = next((x.get('profile') or {} for x in capacity.get('tables', []) if x['table'] == table['table_name']), {})
+        if any(value is not None and value > cap for value in profile.get('lob_max_lengths', {}).values()):
+            blockers.append(table['table_name'] + ': comprimento LOB do profiling excede limite minimo permitido; revisar politica/destino.')
     if assessment.get('options', {}).get('preserve_case') and target.get('lower_case_table_names') != 0:
         blockers.append('Preservação de case exige lower_case_table_names=0; nenhuma alteração global será feita.')
     if "mariadb" in target["version"].lower() or int(target["version"].split('.')[0]) < 8:
@@ -282,6 +298,11 @@ def value_token(value):
         return ["bytes", value.hex()]
     if isinstance(value, str):
         return ["text", value]
+    from lob_streaming import LobFingerprint, OracleLobStream
+    if isinstance(value, OracleLobStream):
+        value = value.fingerprint()
+    if isinstance(value, LobFingerprint):
+        return ['lob-sha256-v1', value.kind, value.size_bytes, value.sha256]
     raise MigrationError("Valor de tipo não suportado para validação: " + type(value).__name__)
 
 
@@ -374,6 +395,9 @@ def main(argv=None):
     parser.add_argument('--rawtochar', choices=['Y', 'N'], default='N', help='Y converte somente RAW(16) para UUID canônico.')
     parser.add_argument('--allow-case-folding', action='store_true', help='Aceita normalização de nomes no MySQL; decisão registrada no assessment.')
     parser.add_argument('--blob-batch-size', type=int, default=50)
+    parser.add_argument('--lob-mode', choices=['bounded', 'stream'], help='Definido no assess: stream exige PK NUMBER simples e Connector/Python.')
+    parser.add_argument('--lob-chunk-bytes', type=int)
+    parser.add_argument('--lob-max-bytes', type=int, help='Limite somado de LOBs por registro; tambem limitado pelo packet.')
     parser.add_argument('--batch-size', type=int, default=500)
     parser.add_argument('--parallel', type=int, default=2, help='Workers globais (1 a 8); entre tabelas ou entre faixas quando habilitadas.')
     parser.add_argument('--segments-per-table', type=int, default=1, help='Experimental: 2..32 faixas por tabela com PK NUMBER inteira simples, sem LOBs; padrao 1.')
@@ -387,6 +411,10 @@ def main(argv=None):
     parser.add_argument('--target-free-bytes', type=int, help='Espaço livre informado pelo operador no host MySQL.')
     parser.add_argument('--offline-confirmed', action='store_true', help='Confirma que as escritas da aplicação foram suspensas.')
     args = parser.parse_args(argv)
+    if (args.lob_mode or args.lob_chunk_bytes is not None or args.lob_max_bytes is not None) and args.command not in ('assess', 'compare'):
+        parser.error('lob-mode deve ser definido no assess e mantido no plano')
+    if args.lob_chunk_bytes is not None and not 4096 <= args.lob_chunk_bytes <= 1024*1024 or args.lob_max_bytes is not None and not 1024 <= args.lob_max_bytes <= 1024**3-65536:
+        parser.error('LOB: chunk exige 4096..1048576; max-bytes exige 1024..1073676288')
     if not 1 <= args.segments_per_table <= 32:
         parser.error('segments-per-table exige 1..32')
     if args.inventory_owners and args.command != 'assess':
@@ -442,7 +470,7 @@ def dispatch(args, parser):
         elif args.command in ('assess', 'compare'):
             if not args.owner or not args.tables:
                 parser.error('assess/compare exigem --owner e --tables (use * para todas)')
-            with connections() as (source, target):
+            with connections(**({'backend': 'connector'} if args.lob_mode == 'stream' else {})) as (source, target):
                 source.call_timeout = args.db_call_timeout_ms
                 from migration_options import select_tables, apply_options
                 identifier(args.owner)
@@ -452,7 +480,8 @@ def dispatch(args, parser):
                 assessment = collect(source, target, args.owner, tables,
                                      args.profile, args.target_free_bytes)
                 apply_options(assessment, dict(filters=args.table_filter, delta_column=args.delta_column,
-                    delta_from=args.delta_from, delta_to=args.delta_to, raw_to_uuid=args.rawtochar == 'Y', preserve_case=not args.allow_case_folding))
+                    delta_from=args.delta_from, delta_to=args.delta_to, raw_to_uuid=args.rawtochar == 'Y', preserve_case=not args.allow_case_folding,
+                    lob_mode=args.lob_mode or 'bounded', lob_chunk_bytes=args.lob_chunk_bytes or 65536, lob_max_bytes=args.lob_max_bytes or 256*1024*1024))
                 if args.command == 'assess':
                     from object_inventory import collect_inventory, write_inventory
                     owners = [args.owner] + ([x.strip() for x in args.inventory_owners.split(',') if x.strip()] if args.inventory_owners else [])
@@ -505,7 +534,8 @@ def dispatch(args, parser):
                     if not args.offline_confirmed:
                         raise MigrationError('Suspenda escritas e use --offline-confirmed para carga e retomada.')
                     from reliable_migration import execute
-                    with connections() as (source, target):
+                    from lob_streaming import backend_options
+                    with connections(**backend_options(assessment)) as (source, target):
                         source.call_timeout = args.db_call_timeout_ms
                         fresh = collect(source, target, assessment['source']['owner'], execution_plan['tables'])
                         from migration_options import apply_options
@@ -514,7 +544,8 @@ def dispatch(args, parser):
                         execute(args, assessment, execution_plan, source, target, fresh)
                 else:
                     from reliable_migration import validate
-                    with connections() as (source, target):
+                    from lob_streaming import backend_options
+                    with connections(**backend_options(assessment)) as (source, target):
                         source.call_timeout = args.db_call_timeout_ms
                         validate(args, assessment, execution_plan, source, target)
             if not args.dry_run:

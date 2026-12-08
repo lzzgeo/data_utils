@@ -71,6 +71,10 @@ def typed_predicate(column, predicate):
 
 
 def apply_options(assessment, options):
+    mode = options.get('lob_mode', 'bounded')
+    chunk, maximum = options.get('lob_chunk_bytes', 65536), options.get('lob_max_bytes', 256*1024*1024)
+    if mode not in ('bounded', 'stream') or not isinstance(chunk, int) or not isinstance(maximum, int) or not 4096 <= chunk <= 1024*1024 or not 1024 <= maximum <= 1024**3-65536:
+        raise MigrationError('Politica LOB invalida.')
     tables = assessment['source']['tables']
     by_name = {t['table_name'].casefold(): t for t in tables}
     if len(by_name) != len(tables):
@@ -87,6 +91,14 @@ def apply_options(assessment, options):
     if options.get('delta_to') and not options.get('delta_column'):
         raise MigrationError('--delta-to exige coluna e início do delta.')
     for table in tables:
+        if mode == 'stream' and any(c['data_type'] in ('BLOB', 'CLOB', 'NCLOB') for c in table['columns']):
+            from reliable_migration import resumable_key
+            if not resumable_key(table):
+                raise MigrationError('LOB streaming exige PK NUMBER simples: ' + table['table_name'])
+            table['lob_stream'] = dict(format=1, chunk_bytes=chunk, max_bytes_per_row=maximum,
+                                       digest='lob-sha256-v1', transaction='one-complete-row')
+        else:
+            table.pop('lob_stream', None)
         columns = {c['column_name'].casefold(): c for c in table['columns']}
         if len(columns) != len(table['columns']):
             raise MigrationError('Nomes de colunas ambíguos quanto a maiúsculas/minúsculas.')

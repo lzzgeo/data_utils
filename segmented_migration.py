@@ -109,7 +109,8 @@ def copy_segmented(args, assessment, report, source, target, journal, table, bin
                     args.batch_size, payload,
                     lambda kind, tab, **fields: emit(kind, tab, segment_id=segment['id'], **fields), control=guard)
         def worker(segment):
-            with core.connections() as (src, dst):
+            from lob_streaming import backend_options
+            with core.connections(**backend_options(assessment)) as (src, dst):
                 return perform(segment, src, dst)
         if limits['workers'] == 1:
             for segment in state['segments']:

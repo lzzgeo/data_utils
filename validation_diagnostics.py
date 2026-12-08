@@ -82,6 +82,17 @@ def diagnose_table(source, target, table, owner, schema, scn, args):
     cap = getattr(args, 'diagnostic_max_rows', 100000) + 1
     sql = 'SELECT * FROM (' + sql + ') WHERE ROWNUM <= :diagnostic_cap'
     binds['diagnostic_cap'] = cap
+    if table.get('lob_stream'):
+        from lob_streaming import source_fingerprint_rows, target_rows
+        with closing(source.cursor()) as reader:
+            reader.arraysize, reader.prefetchrows = 1, 0
+            reader.execute(sql, binds)
+            return compare_rows(source_fingerprint_rows(reader, target, table, args.max_batch_bytes),
+                                target_rows(target, table, schema, args.max_batch_bytes, row_limit=cap),
+                                columns, table['primary_key'], max_rows=cap-1,
+                                max_samples=getattr(args, 'diagnostic_samples', 20),
+                                max_disk_bytes=getattr(args, 'diagnostic_max_disk_bytes', 64*1024*1024),
+                                show_keys=getattr(args, 'diagnostic_show_keys', False), temp_dir=args.work_dir)
     # No ordering assumption across Oracle/MySQL collations; canonical keys indexed on disk.
     with closing(source.cursor()) as reader, closing(target.cursor(SSCursor)) as writer:
         reader.arraysize, reader.prefetchrows = 1, 0

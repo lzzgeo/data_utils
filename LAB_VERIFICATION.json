@@ -1,6 +1,6 @@
 {
   "runtime": {
-    "checked_at": "2026-12-08T12:38:51.616866+00:00",
+    "checked_at": "2026-12-08T13:44:33.171446+00:00",
     "checks": [
       {
         "name": "python_3_11_plus",
@@ -25,6 +25,11 @@
         "name": "PyYAML",
         "pass_": true,
         "version": "6.0.4"
+      },
+      {
+        "name": "mysql-connector-python",
+        "pass_": true,
+        "version": "26.10.0"
       }
     ],
     "connection_tested": false,
@@ -34,9 +39,9 @@
     "next_step": "Configure e execute o preflight conectado; bancos nao foram testados."
   },
   "offline": {
-    "at": "2026-12-08T12:38:53.038113+00:00",
+    "at": "2026-12-08T13:46:06.786765+00:00",
     "mode": "offline_selftest",
-    "tests": 106,
+    "tests": 125,
     "failures": 0,
     "errors": 0,
     "skipped": 0,
@@ -46,7 +51,7 @@
   },
   "real_database_integration": "NOT EXECUTED: no lab endpoints configured",
   "pip_check": "No broken requirements found",
-  "windows_setup_script": "Current V3 package manually installed in fresh venv from bundled wheels with --no-index; pip check passed",
+  "windows_setup_script": "Source tests passed in installed environment; release package installation checked separately",
   "linux_setup_script": "Git sh syntax and wrapper checked on Windows; native Linux execution pending",
   "directed_simulation": {
     "passed": 43,
@@ -60,6 +65,10 @@
     "note": "Historical base-version evidence; overlaps original suite. New range regressions are included in the current offline count."
   },
   "github_actions": {
+    "status": "pending-current-change",
+    "note": "Previous V3 CI is historical. Check new workflow for LOB code before claiming native results."
+  },
+  "previous_ci": {
     "status": "completed",
     "conclusion": "success",
     "jobs": {
@@ -69,5 +78,13 @@
     "run_url": "https://github.com/genivas/data_utils/actions/runs/48062102132",
     "tested_code_commit": "7aa971d1d6124322eb1641d4593b5bf219871f3b",
     "real_database_integration": false
+  },
+  "lob_streaming": {
+    "mode": "opt-in",
+    "primary_key": "single NUMBER",
+    "checkpoint": "one verified complete record",
+    "mysql_driver": "mysql-connector-python 26.10.0 use_pure=True",
+    "real_database_integration": false,
+    "source_fixture_executed": false
   }
 }

@@ -9,3 +9,4 @@ typing_extensions==4.16.0
 
 # Offline SQL preview bundled with the lab; the migration engine does not require it.
 sqlglot==30.38.0
+mysql-connector-python==26.10.0
