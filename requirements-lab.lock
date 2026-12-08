@@ -1,0 +1,12 @@
+# Resolved and tested on Windows x64, CPython 3.12. Install wheels for your own platform.
+cffi==2.1.1
+cryptography==51.0.1
+oracledb==4.0.2
+pycparser==3.12
+PyMySQL==1.2.4
+PyYAML==6.0.4
+typing_extensions==4.16.0
+
+# Offline SQL preview bundled with the lab; the migration engine does not require it.
+sqlglot==30.38.0
+mysql-connector-python==26.10.0

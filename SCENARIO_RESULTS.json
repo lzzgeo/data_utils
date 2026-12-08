@@ -1,0 +1,881 @@
+{
+  "at": "2026-12-08T13:46:12.577493+00:00",
+  "mode": "offline_simulation",
+  "backend": "Controlled Oracle source and SQLite transactional adapter; not Oracle/MySQL engines",
+  "external_database_connections": false,
+  "real_database_homologation": false,
+  "passed": 43,
+  "failed": 0,
+  "scenarios": [
+    {
+      "id": "S01",
+      "scenario": "Fluxo com falha e retomada",
+      "test": "test_reliability.ReliableTests.test_orchestrator_failure_resume_and_validation_reports",
+      "expected": "Falhar, retomar com mesmo SCN e aprovar validacao.",
+      "passed": true,
+      "seconds": 0.094,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S02",
+      "scenario": "Queda na origem",
+      "test": "test_reliability.ReliableTests.test_source_disconnect_resumes_at_durable_key_same_scn_no_duplicates",
+      "expected": "Conservar 2 linhas; retomar ate 7 sem duplicacao.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S03",
+      "scenario": "Falha antes do commit",
+      "test": "test_reliability.ReliableTests.test_checkpoint_failure_before_commit_rolls_back_rows_too",
+      "expected": "Desfazer linhas e checkpoint do bloco nao confirmado.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S04",
+      "scenario": "Resposta do commit perdida",
+      "test": "test_reliability.ReliableTests.test_unknown_commit_outcome_reconciles_destination_journal",
+      "expected": "Reconhecer 4 linhas confirmadas e completar 7 sem repetir.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S05",
+      "scenario": "Interrupcao pelo operador",
+      "test": "test_reliability.ReliableTests.test_operator_interrupt_rolls_back_uncommitted_rows",
+      "expected": "Desfazer INSERT ainda sem checkpoint/commit e permitir retomada.",
+      "passed": true,
+      "seconds": 0.015,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S06",
+      "scenario": "Chave duplicada",
+      "test": "test_reliability.ReliableTests.test_duplicate_key_is_not_ignored_or_counted_as_success",
+      "expected": "Rejeitar duplicata; nao contar bloco rejeitado como sucesso.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S07",
+      "scenario": "Destino adulterado",
+      "test": "test_reliability.ReliableTests.test_target_tampering_blocks_resume_before_inserting",
+      "expected": "Bloquear retomada antes de novos INSERTs.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S08",
+      "scenario": "Estrutura adulterada",
+      "test": "test_simulated_data.SyntheticDataTests.test_destination_schema_change_is_detected",
+      "expected": "Bloquear DDL divergente, conservando as 7 linhas.",
+      "passed": true,
+      "seconds": 0.031,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "rows_unchanged": 7,
+          "schema_drift_blocked": true
+        }
+      ]
+    },
+    {
+      "id": "S09",
+      "scenario": "Snapshot expirado",
+      "test": "test_simulated_data.SyntheticDataTests.test_expired_snapshot_does_not_get_replaced_on_resume",
+      "expected": "Interromper por erro injetado 1555, preservando o SCN original.",
+      "passed": true,
+      "seconds": 0.094,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "snapshot_scn": 12345,
+          "vendor_code": 1555,
+          "new_snapshot_on_resume": false,
+          "result": "failed",
+          "note": "ORA-01555 behavior injected; real Oracle UNDO retention is not tested."
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "scenario": "Tabela sem PK numerica",
+      "test": "test_reliability.ReliableTests.test_no_numeric_key_rolls_back_whole_table_on_failure",
+      "expected": "Desfazer a tabela atual; retomar entre tabelas.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S11",
+      "scenario": "Mil linhas com retomada",
+      "test": "test_simulated_data.SyntheticDataTests.test_thousand_rows_resume_without_duplicates",
+      "expected": "Terminar com 1000 linhas e 1000 chaves distintas.",
+      "passed": true,
+      "seconds": 0.063,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "rows_at_interruption": 100,
+          "final_rows": 1000,
+          "distinct_keys": 1000,
+          "duplicate_rows": 0,
+          "source_snapshot": 12345
+        }
+      ]
+    },
+    {
+      "id": "S12",
+      "scenario": "Tipos e conteudo sintetico",
+      "test": "test_simulated_data.SyntheticDataTests.test_roundtrip_decimal_unicode_null_datetime_binary_uuid",
+      "expected": "Preservar decimal de 38 digitos, Unicode, NULL, microssegundos, binario e UUID.",
+      "passed": true,
+      "seconds": 0.015,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "rows": 3,
+          "decimal_exact": true,
+          "unicode_exact": true,
+          "nulls_preserved": true,
+          "timestamp_microseconds": 123456,
+          "binary_exact": true,
+          "uuid": "00112233-4455-6677-8899-aabbccddeeff",
+          "note": "SQLite stores decimal/timestamp as text in this controlled adapter; actual MySQL storage is not tested."
+        }
+      ]
+    },
+    {
+      "id": "S13",
+      "scenario": "LOB grande e limite em bytes",
+      "test": "test_reliability.PlannerTests.test_limits_are_by_bytes_not_only_rows",
+      "expected": "Recusar LOB antes de ler o valor integral e limitar lotes por bytes.",
+      "passed": true,
+      "seconds": 0.016,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S14",
+      "scenario": "Filtro SQL malicioso",
+      "test": "test_tool_features.FeatureTests.test_arbitrary_sql_and_unbalanced_literals_are_rejected",
+      "expected": "Recusar SQL livre, OR, subconsulta e literais desequilibrados.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S15",
+      "scenario": "Filtros com retomada",
+      "test": "test_tool_features.FeatureTests.test_filters_are_binds_combined_with_resume_key",
+      "expected": "Combinar filtros e chave de retomada usando binds.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S16",
+      "scenario": "Delta temporal",
+      "test": "test_tool_features.FeatureTests.test_delta_half_open_interval_and_absent_column_fail_closed",
+      "expected": "Usar intervalo semiaberto; bloquear coluna ausente ou periodo invalido.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S17",
+      "scenario": "Outro ambiente",
+      "test": "test_reliability.PlannerTests.test_endpoint_change_is_blocked_even_with_same_schema_and_version",
+      "expected": "Recusar banco diferente, mesmo com mesmo nome de schema/versao.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S18",
+      "scenario": "DDL com resultado incerto",
+      "test": "test_reliability.ReliableTests.test_schema_operation_with_uncertain_ddl_blocks_reexecution",
+      "expected": "Exigir conciliacao manual; nao repetir DDL cegamente.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S19",
+      "scenario": "PK e indice com nomes diferentes",
+      "test": "test_reliability.PlannerTests.test_pk_index_name_can_differ_from_constraint",
+      "expected": "Usar a associacao real e nao gerar indice duplicado.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S20",
+      "scenario": "Memoria e capacidade",
+      "test": "test_reliability.PlannerTests.test_capacity_is_explicit_estimate_and_insufficient_space_blocks",
+      "expected": "Bloquear espaco informado abaixo da estimativa.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S21",
+      "scenario": "Configuracao YAML maliciosa",
+      "test": "test_tool_features.FeatureTests.test_yaml_object_construction_is_rejected",
+      "expected": "Recusar construcao de objetos Python no YAML.",
+      "passed": true,
+      "seconds": 0.047,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S22",
+      "scenario": "HTML com conteudo especial",
+      "test": "test_tool_features.FeatureTests.test_html_escapes_values_and_has_no_import_side_effect",
+      "expected": "Escapar texto; nao transformar conteudo em script HTML.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S23",
+      "scenario": "Workers isolados e SCN comum",
+      "test": "test_parallel.ParallelTests.test_workers_use_distinct_connections_same_scn_and_coordinator_writes_reports",
+      "expected": "Conexoes por thread, SCN unico e somente coordenador grava relatorios.",
+      "passed": true,
+      "seconds": 0.219,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "peak_connections": 6,
+          "connections_still_open": 0,
+          "snapshot_scns": [
+            12345
+          ],
+          "source_read_threads": 2,
+          "run_status": "succeeded",
+          "table_counts": {
+            "LARGE": 12,
+            "SMALL": 8,
+            "PENDING": 6
+          },
+          "failed_tables": [],
+          "pending_tables": []
+        }
+      ]
+    },
+    {
+      "id": "S24",
+      "scenario": "Um worker falha, outro conclui",
+      "test": "test_parallel.ParallelTests.test_one_failure_allows_inflight_table_to_finish_but_does_not_start_pending",
+      "expected": "Aguardar carga em voo e nao despachar nova tabela apos erro.",
+      "passed": true,
+      "seconds": 0.156,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "peak_connections": 6,
+          "connections_still_open": 0,
+          "snapshot_scns": [
+            12345
+          ],
+          "source_read_threads": 2,
+          "run_status": "failed",
+          "table_counts": {
+            "LARGE": 2,
+            "SMALL": 8,
+            "PENDING": null
+          },
+          "failed_tables": [
+            "LARGE"
+          ],
+          "pending_tables": [
+            "PENDING"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S25",
+      "scenario": "Duas falhas simultaneas",
+      "test": "test_parallel.ParallelTests.test_two_failures_are_aggregated_and_resume_has_no_duplicates",
+      "expected": "Agregar as duas falhas e retomar sem duplicacao.",
+      "passed": true,
+      "seconds": 0.36,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "peak_connections": 6,
+          "connections_still_open": 0,
+          "snapshot_scns": [
+            12345
+          ],
+          "source_read_threads": 4,
+          "run_status": "succeeded",
+          "table_counts": {
+            "LARGE": 12,
+            "SMALL": 8,
+            "PENDING": 6
+          },
+          "failed_tables": [],
+          "pending_tables": []
+        }
+      ]
+    },
+    {
+      "id": "S26",
+      "scenario": "Tabela ja concluida na retomada",
+      "test": "test_parallel.ParallelTests.test_resume_revalidates_completed_table_without_reloading_it",
+      "expected": "Revalidar conteudo sem reler origem; permitir retomada com um worker.",
+      "passed": true,
+      "seconds": 0.235,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "peak_connections": 6,
+          "connections_still_open": 0,
+          "snapshot_scns": [
+            12345
+          ],
+          "source_read_threads": 3,
+          "run_status": "succeeded",
+          "table_counts": {
+            "LARGE": 12,
+            "SMALL": 8,
+            "PENDING": 6
+          },
+          "failed_tables": [],
+          "pending_tables": []
+        }
+      ]
+    },
+    {
+      "id": "S27",
+      "scenario": "Barreira de indices e FKs",
+      "test": "test_parallel.ParallelTests.test_indexes_and_foreign_keys_wait_for_all_tables",
+      "expected": "Iniciar indices/FKs apenas com todas as tabelas carregadas.",
+      "passed": true,
+      "seconds": 0.188,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "peak_connections": 6,
+          "connections_still_open": 0,
+          "snapshot_scns": [
+            12345
+          ],
+          "source_read_threads": 2,
+          "run_status": "succeeded",
+          "table_counts": {
+            "LARGE": 12,
+            "SMALL": 8,
+            "PENDING": 6
+          },
+          "failed_tables": [],
+          "pending_tables": []
+        }
+      ]
+    },
+    {
+      "id": "S28",
+      "scenario": "Cancelamento paralelo",
+      "test": "test_parallel.ParallelTests.test_cancellation_waits_for_workers_and_releases_locks",
+      "expected": "Aguardar encerramento dos workers e liberar conexoes/locks.",
+      "passed": true,
+      "seconds": 0.078,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "peak_connections": 6,
+          "connections_still_open": 0,
+          "snapshot_scns": [],
+          "source_read_threads": 0,
+          "run_status": "interrupted",
+          "table_counts": {
+            "LARGE": null,
+            "SMALL": null,
+            "PENDING": null
+          },
+          "failed_tables": [],
+          "pending_tables": []
+        }
+      ]
+    },
+    {
+      "id": "S29",
+      "scenario": "Dois donos da mesma tabela",
+      "test": "test_parallel.ParallelTests.test_same_table_cannot_be_owned_by_two_connections",
+      "expected": "Recusar o segundo writer da tabela.",
+      "passed": true,
+      "seconds": 0.031,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "peak_connections": 4,
+          "connections_still_open": 0,
+          "snapshot_scns": [],
+          "source_read_threads": 0,
+          "run_status": null,
+          "table_counts": {
+            "LARGE": null,
+            "SMALL": null,
+            "PENDING": null
+          },
+          "failed_tables": [],
+          "pending_tables": []
+        }
+      ]
+    },
+    {
+      "id": "S30",
+      "scenario": "Lock do coordenador perdido",
+      "test": "test_parallel.ParallelTests.test_lost_coordinator_lock_is_detected",
+      "expected": "Recusar novo bloco quando o coordenador perde a posse do schema.",
+      "passed": true,
+      "seconds": 0.062,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "peak_connections": 2,
+          "connections_still_open": 0,
+          "snapshot_scns": [],
+          "source_read_threads": 0,
+          "run_status": null,
+          "table_counts": {
+            "LARGE": null,
+            "SMALL": null,
+            "PENDING": null
+          },
+          "failed_tables": [],
+          "pending_tables": []
+        }
+      ]
+    },
+    {
+      "id": "S31",
+      "scenario": "Tabelas vazias em paralelo",
+      "test": "test_parallel.ParallelTests.test_empty_tables_succeed_in_parallel",
+      "expected": "Concluir e validar tabelas com zero linhas.",
+      "passed": true,
+      "seconds": 0.141,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "peak_connections": 6,
+          "connections_still_open": 0,
+          "snapshot_scns": [
+            12345
+          ],
+          "source_read_threads": 2,
+          "run_status": "succeeded",
+          "table_counts": {
+            "LARGE": 0,
+            "SMALL": 0,
+            "PENDING": 0
+          },
+          "failed_tables": [],
+          "pending_tables": []
+        }
+      ]
+    },
+    {
+      "id": "S32",
+      "scenario": "Worker em ambiente incorreto",
+      "test": "test_parallel.ParallelTests.test_foreign_environment_worker_is_rejected_before_copy",
+      "expected": "Bloquear antes de copiar dados.",
+      "passed": true,
+      "seconds": 0.078,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "peak_connections": 6,
+          "connections_still_open": 0,
+          "snapshot_scns": [],
+          "source_read_threads": 0,
+          "run_status": "failed",
+          "table_counts": {
+            "LARGE": null,
+            "SMALL": null,
+            "PENDING": null
+          },
+          "failed_tables": [
+            "LARGE",
+            "SMALL"
+          ],
+          "pending_tables": [
+            "PENDING"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S33",
+      "scenario": "PK textual em paralelo",
+      "test": "test_parallel.ParallelTests.test_text_primary_key_uses_table_transaction_and_resumes",
+      "expected": "Transacao por tabela, rollback integral da tabela atual e retomada.",
+      "passed": true,
+      "seconds": 0.203,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "peak_connections": 6,
+          "connections_still_open": 0,
+          "snapshot_scns": [
+            12345
+          ],
+          "source_read_threads": 4,
+          "run_status": "succeeded",
+          "table_counts": {
+            "LARGE": 8,
+            "SMALL": 8,
+            "PENDING": 6
+          },
+          "failed_tables": [],
+          "pending_tables": []
+        }
+      ]
+    },
+    {
+      "id": "S34",
+      "scenario": "PK composta em paralelo",
+      "test": "test_parallel.ParallelTests.test_composite_primary_key_retains_both_columns_without_partial_checkpoint",
+      "expected": "Preservar ambas as colunas e retomar entre tabelas.",
+      "passed": true,
+      "seconds": 0.188,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "peak_connections": 6,
+          "connections_still_open": 0,
+          "snapshot_scns": [
+            12345
+          ],
+          "source_read_threads": 4,
+          "run_status": "succeeded",
+          "table_counts": {
+            "LARGE": 6,
+            "SMALL": 8,
+            "PENDING": 6
+          },
+          "failed_tables": [],
+          "pending_tables": []
+        }
+      ]
+    },
+    {
+      "id": "S35",
+      "scenario": "UUID como chave",
+      "test": "test_parallel.ParallelTests.test_uuid_key_is_copied_in_parallel_without_numeric_checkpoint",
+      "expected": "Converter/copiar UUID; nao inventar checkpoint numerico.",
+      "passed": true,
+      "seconds": 0.313,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "peak_connections": 6,
+          "connections_still_open": 0,
+          "snapshot_scns": [
+            12345
+          ],
+          "source_read_threads": 2,
+          "run_status": "succeeded",
+          "table_counts": {
+            "LARGE": 4,
+            "SMALL": 8,
+            "PENDING": 6
+          },
+          "failed_tables": [],
+          "pending_tables": []
+        }
+      ]
+    },
+    {
+      "id": "S36",
+      "scenario": "Origem muda apos o SCN",
+      "test": "test_parallel.ParallelTests.test_new_source_rows_do_not_change_the_shared_snapshot",
+      "expected": "Modelo conserva o retrato original para workers iniciados depois.",
+      "passed": true,
+      "seconds": 0.406,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "peak_connections": 6,
+          "connections_still_open": 0,
+          "snapshot_scns": [
+            12345
+          ],
+          "source_read_threads": 2,
+          "run_status": "succeeded",
+          "table_counts": {
+            "LARGE": 12,
+            "SMALL": 8,
+            "PENDING": 6
+          },
+          "failed_tables": [],
+          "pending_tables": []
+        }
+      ]
+    },
+    {
+      "id": "S37",
+      "scenario": "Dependencia circular de FK",
+      "test": "test_parallel.ParallelTests.test_circular_fk_sql_is_delayed_until_all_data_is_loaded",
+      "expected": "Gerar o SQL circular somente depois da barreira; execucao MySQL ainda nao testada.",
+      "passed": true,
+      "seconds": 0.281,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "peak_connections": 6,
+          "connections_still_open": 0,
+          "snapshot_scns": [
+            12345
+          ],
+          "source_read_threads": 2,
+          "run_status": "succeeded",
+          "table_counts": {
+            "LARGE": 3,
+            "SMALL": 3,
+            "PENDING": 6
+          },
+          "failed_tables": [],
+          "pending_tables": []
+        }
+      ]
+    },
+    {
+      "id": "S38",
+      "scenario": "Fila de grandes e pequenas",
+      "test": "test_parallel.SchedulingTests.test_fair_lanes_start_one_large_and_one_small_table",
+      "expected": "Uma faixa prefere tabelas grandes; outras preferem pequenas.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S39",
+      "scenario": "Limites globais",
+      "test": "test_parallel.SchedulingTests.test_global_connection_and_payload_limits",
+      "expected": "Respeitar teto de conexoes e orcamento estimado de buffers.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S40",
+      "scenario": "Workers em nos RAC distintos",
+      "test": "test_parallel.SchedulingTests.test_rac_nodes_can_differ_but_database_cannot",
+      "expected": "Aceitar host diferente, preservando identidade de banco/PDB.",
+      "passed": true,
+      "seconds": 0.0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": []
+    },
+    {
+      "id": "S41",
+      "scenario": "Resposta do commit perdida em paralelo",
+      "test": "test_parallel.ParallelTests.test_parallel_commit_reply_loss_is_reconciled_on_resume",
+      "expected": "Retomar depois do bloco confirmado sem resposta, sem duplicar.",
+      "passed": true,
+      "seconds": 0.421,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "peak_connections": 6,
+          "connections_still_open": 0,
+          "snapshot_scns": [
+            12345
+          ],
+          "source_read_threads": 4,
+          "run_status": "succeeded",
+          "table_counts": {
+            "LARGE": 12,
+            "SMALL": 8,
+            "PENDING": 6
+          },
+          "failed_tables": [],
+          "pending_tables": []
+        }
+      ]
+    },
+    {
+      "id": "S42",
+      "scenario": "Muitas tabelas pequenas",
+      "test": "test_parallel.ParallelTests.test_many_small_tables_keep_connection_usage_bounded",
+      "expected": "Concluir fila maior que o pool, respeitando conexoes simultaneas.",
+      "passed": true,
+      "seconds": 0.547,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "peak_connections": 6,
+          "connections_still_open": 0,
+          "snapshot_scns": [
+            12345
+          ],
+          "source_read_threads": 2,
+          "run_status": "succeeded",
+          "table_counts": {
+            "TABLE_0": 0,
+            "TABLE_1": 1,
+            "TABLE_2": 2,
+            "TABLE_3": 3,
+            "TABLE_4": 4,
+            "TABLE_5": 0,
+            "TABLE_6": 1,
+            "TABLE_7": 2,
+            "TABLE_8": 3,
+            "TABLE_9": 4,
+            "TABLE_10": 0,
+            "TABLE_11": 1
+          },
+          "failed_tables": [],
+          "pending_tables": []
+        }
+      ]
+    },
+    {
+      "id": "S43",
+      "scenario": "LOBs em paralelo",
+      "test": "test_parallel.ParallelTests.test_lob_tables_use_smaller_batches_with_global_payload_budget",
+      "expected": "Reduzir lote LOB e respeitar o orcamento global estimado de buffers.",
+      "passed": true,
+      "seconds": 0.328,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "observed": [
+        {
+          "peak_connections": 6,
+          "connections_still_open": 0,
+          "snapshot_scns": [
+            12345
+          ],
+          "source_read_threads": 2,
+          "run_status": "succeeded",
+          "table_counts": {
+            "LARGE": 4,
+            "SMALL": 8,
+            "PENDING": 6
+          },
+          "failed_tables": [],
+          "pending_tables": []
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Driver protocols, Oracle SQL/UNDO/Flashback and MySQL implicit DDL commits are not reproduced by SQLite.",
+    "Filters and generated indexes/FKs are checked as rules/SQL; full execution still needs real engines.",
+    "Synthetic decimal/timestamp storage uses text plus explicit conversion in the adapter.",
+    "Passing a blocking scenario means the expected rejection occurred."
+  ]
+}

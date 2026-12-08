@@ -1,0 +1,4 @@
+oracledb>=3.4,<5
+PyMySQL>=1.1.1,<2
+PyYAML>=6.0.2,<7
+mysql-connector-python==26.10.0

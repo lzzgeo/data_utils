@@ -1,0 +1,28 @@
+oracle:
+  host: oracle.example.invalid
+  port: 1521
+  service_name: APPPDB
+  user: migration_reader
+mysql:
+  host: mysql.example.invalid
+  port: 3306
+  user: migration_writer
+  ssl_ca: C:/certs/mysql-ca.pem
+migration:
+  oracle_schema: APP
+  mysql_database: migrator_lab
+options:
+  work_dir: migration_work
+  batch_size: 500
+  blob_batch_size: 50
+  max_batch_bytes: 8388608
+  parallel_tables: 2
+  max_connections: 10
+  max_total_batch_bytes: 33554432
+  db_call_timeout_ms: 60000
+  preserve_case: true
+  raw_to_char: false
+  exclude_tables: []
+  table_filters: {}
+# Senhas somente no ambiente: ORA_PASSWORD (ou ORACLE_PASSWORD) e MYSQL_PASSWORD.
+# Nunca copie uma configuração real com credenciais para o Git.

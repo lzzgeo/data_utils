@@ -1,0 +1,27 @@
+# Copie para config.local.yaml e adapte para bancos descartaveis reais.
+oracle:
+  host: oracle.example.invalid
+  port: 1521
+  service_name: LABPDB
+  user: MIGRATOR_SRC
+mysql:
+  host: mysql.example.invalid
+  port: 3306
+  user: migrator_writer
+  ssl_ca: C:/certs/mysql-ca.pem
+migration:
+  oracle_schema: MIGRATOR_SRC
+  mysql_database: migrator_lab_001
+options:
+  work_dir: lab-results/manual
+  batch_size: 2
+  blob_batch_size: 2
+  max_batch_bytes: 1048576
+  parallel_tables: 2
+  max_connections: 6
+  max_total_batch_bytes: 8388608
+  db_call_timeout_ms: 60000
+  preserve_case: true
+  raw_to_char: true
+lab:
+  tables: [M2M_PARENT, M2M_CHILD]

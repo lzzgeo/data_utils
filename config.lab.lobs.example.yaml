@@ -1,0 +1,27 @@
+# Linux example. Use C:/... paths for certificates on Windows.
+oracle:
+  host: oracle.example.invalid
+  port: 1521
+  service_name: LABPDB
+  user: MIGRATOR_SRC
+mysql:
+  host: mysql.example.invalid
+  port: 3306
+  user: migrator_writer
+  ssl_ca: /home/migrator/certs/mysql-ca.pem
+migration:
+  oracle_schema: MIGRATOR_SRC
+  mysql_database: migrator_lab_lobs_001
+options:
+  work_dir: lab-results/lobs-manual
+  preserve_case: true
+  parallel_tables: 1
+  max_connections: 2
+  max_batch_bytes: 1048576
+  max_total_batch_bytes: 8388608
+  db_call_timeout_ms: 60000
+  lob_mode: stream
+  lob_chunk_bytes: 65536
+  lob_max_bytes: 67108864
+lab:
+  tables: [M2M_LOBS]

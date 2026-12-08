@@ -1,0 +1,191 @@
+test_digest_mismatch_rolls_back (test_migration.MigrationTests.test_digest_mismatch_rolls_back) ... ok
+test_dry_run_does_not_write_or_connect (test_migration.MigrationTests.test_dry_run_does_not_write_or_connect) ... Assessment somente leitura de origem e destino; nenhum arquivo ou conexão criado em dry-run.
+{
+  "format": 1,
+  "assessment_hash": "b0e10b60e5ef47174dfad675c53ebf040cb683d4618fbf44254d85805b0b7a3a",
+  "strategy": "offline-stream-batches",
+  "tablespace_policy": "flatten",
+  "ready": true,
+  "blockers": [],
+  "tables": [
+    "ITEMS"
+  ],
+  "warnings": [
+    "Sem PK numérica simples, a tabela usa transação integral e só retoma entre tabelas.",
+    "Capacidade estimada exige conferência do espaço livre no host de destino."
+  ]
+}
+CREATE TABLE `app`.`ITEMS` (
+  `ID` DECIMAL(38,0) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+{
+  "format": 1,
+  "assessment_hash": "b0e10b60e5ef47174dfad675c53ebf040cb683d4618fbf44254d85805b0b7a3a",
+  "strategy": "offline-stream-batches",
+  "tablespace_policy": "flatten",
+  "ready": true,
+  "blockers": [],
+  "tables": [
+    "ITEMS"
+  ],
+  "warnings": [
+    "Sem PK numérica simples, a tabela usa transação integral e só retoma entre tabelas.",
+    "Capacidade estimada exige conferência do espaço livre no host de destino."
+  ]
+}
+Concluído: run
+{
+  "format": 1,
+  "assessment_hash": "b0e10b60e5ef47174dfad675c53ebf040cb683d4618fbf44254d85805b0b7a3a",
+  "strategy": "offline-stream-batches",
+  "tablespace_policy": "flatten",
+  "ready": true,
+  "blockers": [],
+  "tables": [
+    "ITEMS"
+  ],
+  "warnings": [
+    "Sem PK numérica simples, a tabela usa transação integral e só retoma entre tabelas.",
+    "Capacidade estimada exige conferência do espaço livre no host de destino."
+  ]
+}
+Concluído: validate
+ok
+test_failed_assessment_invalidates_old_success_without_leaking_driver_error (test_migration.MigrationTests.test_failed_assessment_invalidates_old_success_without_leaking_driver_error) ... Falha: Conferir conectividade, permissões e relatórios; valores de dados e mensagens brutas foram omitidos.
+ok
+test_failed_batch_rolls_back_and_never_commits (test_migration.MigrationTests.test_failed_batch_rolls_back_and_never_commits) ... ok
+test_identifiers_cannot_inject_sql (test_migration.MigrationTests.test_identifiers_cannot_inject_sql) ... ok
+test_multiset_digest_preserves_duplicates_and_precision (test_migration.MigrationTests.test_multiset_digest_preserves_duplicates_and_precision) ... ok
+test_nullable_is_not_inverted_and_no_drop (test_migration.MigrationTests.test_nullable_is_not_inverted_and_no_drop) ... ok
+test_number_precision_and_oracle_date_time_preserved (test_migration.MigrationTests.test_number_precision_and_oracle_date_time_preserved) ... ok
+test_plan_blocks_existing_tables_and_unsupported_objects (test_migration.MigrationTests.test_plan_blocks_existing_tables_and_unsupported_objects) ... ok
+test_success_commits_only_after_matching_content (test_migration.MigrationTests.test_success_commits_only_after_matching_content) ... ok
+test_unknown_assessment_and_stale_plan_rejected (test_migration.MigrationTests.test_unknown_assessment_and_stale_plan_rejected) ... ok
+test_advisory_lock_is_released_after_error (test_reliability.PlannerTests.test_advisory_lock_is_released_after_error) ... ok
+test_capacity_is_explicit_estimate_and_insufficient_space_blocks (test_reliability.PlannerTests.test_capacity_is_explicit_estimate_and_insufficient_space_blocks) ... ok
+test_endpoint_change_is_blocked_even_with_same_schema_and_version (test_reliability.PlannerTests.test_endpoint_change_is_blocked_even_with_same_schema_and_version) ... ok
+test_limits_are_by_bytes_not_only_rows (test_reliability.PlannerTests.test_limits_are_by_bytes_not_only_rows) ... ok
+test_pk_index_name_can_differ_from_constraint (test_reliability.PlannerTests.test_pk_index_name_can_differ_from_constraint) ... ok
+test_simple_defaults_are_converted_without_executing_expressions (test_reliability.PlannerTests.test_simple_defaults_are_converted_without_executing_expressions) ... ok
+test_snapshot_error_is_actionable_without_raw_message (test_reliability.PlannerTests.test_snapshot_error_is_actionable_without_raw_message) ... ok
+test_stats_change_does_not_masquerade_as_schema_change (test_reliability.PlannerTests.test_stats_change_does_not_masquerade_as_schema_change) ... ok
+test_unique_index_and_foreign_keys_are_staged_after_data (test_reliability.PlannerTests.test_unique_index_and_foreign_keys_are_staged_after_data) ... ok
+test_workspace_lock_blocks_second_writer_and_releases (test_reliability.PlannerTests.test_workspace_lock_blocks_second_writer_and_releases) ... ok
+test_checkpoint_failure_before_commit_rolls_back_rows_too (test_reliability.ReliableTests.test_checkpoint_failure_before_commit_rolls_back_rows_too) ... ok
+test_creating_with_ambiguous_ddl_never_blindly_retries (test_reliability.ReliableTests.test_creating_with_ambiguous_ddl_never_blindly_retries) ... ok
+test_duplicate_key_is_not_ignored_or_counted_as_success (test_reliability.ReliableTests.test_duplicate_key_is_not_ignored_or_counted_as_success) ... ok
+test_no_numeric_key_rolls_back_whole_table_on_failure (test_reliability.ReliableTests.test_no_numeric_key_rolls_back_whole_table_on_failure) ... ok
+test_operator_interrupt_rolls_back_uncommitted_rows (test_reliability.ReliableTests.test_operator_interrupt_rolls_back_uncommitted_rows) ... ok
+test_orchestrator_failure_resume_and_validation_reports (test_reliability.ReliableTests.test_orchestrator_failure_resume_and_validation_reports) ... ok
+test_schema_operation_with_uncertain_ddl_blocks_reexecution (test_reliability.ReliableTests.test_schema_operation_with_uncertain_ddl_blocks_reexecution) ... ok
+test_source_disconnect_resumes_at_durable_key_same_scn_no_duplicates (test_reliability.ReliableTests.test_source_disconnect_resumes_at_durable_key_same_scn_no_duplicates) ... ok
+test_target_tampering_blocks_resume_before_inserting (test_reliability.ReliableTests.test_target_tampering_blocks_resume_before_inserting) ... ok
+test_unknown_commit_outcome_reconciles_destination_journal (test_reliability.ReliableTests.test_unknown_commit_outcome_reconciles_destination_journal) ... ok
+test_uuid_conversion_is_applied_to_insert_and_expected_digest (test_reliability.ReliableTests.test_uuid_conversion_is_applied_to_insert_and_expected_digest) ... ok
+test_validation_rejects_different_server_before_reading_data (test_reliability.ReliableTests.test_validation_rejects_different_server_before_reading_data) ... ok
+test_arbitrary_sql_and_unbalanced_literals_are_rejected (test_tool_features.FeatureTests.test_arbitrary_sql_and_unbalanced_literals_are_rejected) ... ok
+test_case_preservation_is_a_plan_decision_not_a_global_change (test_tool_features.FeatureTests.test_case_preservation_is_a_plan_decision_not_a_global_change) ... ok
+test_delta_half_open_interval_and_absent_column_fail_closed (test_tool_features.FeatureTests.test_delta_half_open_interval_and_absent_column_fail_closed) ... ok
+test_filter_policy_change_invalidates_plan (test_tool_features.FeatureTests.test_filter_policy_change_invalidates_plan) ... ok
+test_filters_are_binds_combined_with_resume_key (test_tool_features.FeatureTests.test_filters_are_binds_combined_with_resume_key) ... ok
+test_frontend_dry_run_all_never_calls_engine (test_tool_features.FeatureTests.test_frontend_dry_run_all_never_calls_engine) ... Plano de fases: assess -> plan -> generate -> run -> validate. Nenhuma conexão ou gravação realizada.
+ok
+test_frontend_stops_on_first_failed_phase (test_tool_features.FeatureTests.test_frontend_stops_on_first_failed_phase) ... ok
+test_html_escapes_values_and_has_no_import_side_effect (test_tool_features.FeatureTests.test_html_escapes_values_and_has_no_import_side_effect) ... ok
+test_include_exclude_and_missing_names (test_tool_features.FeatureTests.test_include_exclude_and_missing_names) ... ok
+test_live_comparison_only_reads_and_reports_limited_scope (test_tool_features.FeatureTests.test_live_comparison_only_reads_and_reports_limited_scope) ... ok
+test_quoted_text_is_a_value_never_sql (test_tool_features.FeatureTests.test_quoted_text_is_a_value_never_sql) ... ok
+test_report_command_is_local_without_connections (test_tool_features.FeatureTests.test_report_command_is_local_without_connections) ... Concluído: report
+ok
+test_unsafe_legacy_phases_and_invalid_parallel_are_blocked (test_tool_features.FeatureTests.test_unsafe_legacy_phases_and_invalid_parallel_are_blocked) ... Bloqueado: Fases isoladas apply/post-apply foram substituídas por migrate, que exige assessment/plano e executa a ordem correta.
+Bloqueado: parallel_tables deve estar entre 1 e 8.
+ok
+test_uuid_only_raw16_and_short_values_are_not_silently_accepted (test_tool_features.FeatureTests.test_uuid_only_raw16_and_short_values_are_not_silently_accepted) ... ok
+test_yaml_object_construction_is_rejected (test_tool_features.FeatureTests.test_yaml_object_construction_is_rejected) ... ok
+test_yaml_password_is_ignored_and_environment_wins (test_tool_features.FeatureTests.test_yaml_password_is_ignored_and_environment_wins) ... ok
+test_connected_doctor_profiles_support_without_writing (test_lab.LabTests.test_connected_doctor_profiles_support_without_writing) ... ok
+test_connected_doctor_requires_config (test_lab.LabTests.test_connected_doctor_requires_config) ... ok
+test_live_run_preserves_work_directory_and_uses_configured_tables (test_lab.LabTests.test_live_run_preserves_work_directory_and_uses_configured_tables) ... {"pass_": true}
+ok
+test_live_run_rejects_non_lab_database (test_lab.LabTests.test_live_run_rejects_non_lab_database) ... {"pass": false, "error_type": "MigrationError", "hint": "Database de laboratorio deve comecar com migrator_lab."}
+ok
+test_live_run_requires_explicit_confirmation (test_lab.LabTests.test_live_run_requires_explicit_confirmation) ... {"pass": false, "error_type": "MigrationError", "hint": "Integracao real exige --config e --confirm-lab; use somente schemas descartaveis."}
+ok
+test_missing_configuration_values_are_named_without_values (test_lab.LabTests.test_missing_configuration_values_are_named_without_values) ... ok
+test_mysql_plaintext_fallback_is_rejected (test_lab.LabTests.test_mysql_plaintext_fallback_is_rejected) ... ok
+test_offline_doctor_does_not_connect (test_lab.LabTests.test_offline_doctor_does_not_connect) ... ok
+test_selftest_never_imports_live_suite (test_lab.LabTests.test_selftest_never_imports_live_suite) ... ok
+test_destination_schema_change_is_detected (test_simulated_data.SyntheticDataTests.test_destination_schema_change_is_detected) ... ok
+test_expired_snapshot_does_not_get_replaced_on_resume (test_simulated_data.SyntheticDataTests.test_expired_snapshot_does_not_get_replaced_on_resume) ... ok
+test_roundtrip_decimal_unicode_null_datetime_binary_uuid (test_simulated_data.SyntheticDataTests.test_roundtrip_decimal_unicode_null_datetime_binary_uuid) ... ok
+test_thousand_rows_resume_without_duplicates (test_simulated_data.SyntheticDataTests.test_thousand_rows_resume_without_duplicates) ... ok
+test_cancellation_waits_for_workers_and_releases_locks (test_parallel.ParallelTests.test_cancellation_waits_for_workers_and_releases_locks) ... ok
+test_circular_fk_sql_is_delayed_until_all_data_is_loaded (test_parallel.ParallelTests.test_circular_fk_sql_is_delayed_until_all_data_is_loaded) ... ok
+test_composite_primary_key_retains_both_columns_without_partial_checkpoint (test_parallel.ParallelTests.test_composite_primary_key_retains_both_columns_without_partial_checkpoint) ... ok
+test_empty_tables_succeed_in_parallel (test_parallel.ParallelTests.test_empty_tables_succeed_in_parallel) ... ok
+test_foreign_environment_worker_is_rejected_before_copy (test_parallel.ParallelTests.test_foreign_environment_worker_is_rejected_before_copy) ... ok
+test_indexes_and_foreign_keys_wait_for_all_tables (test_parallel.ParallelTests.test_indexes_and_foreign_keys_wait_for_all_tables) ... ok
+test_lob_tables_use_smaller_batches_with_global_payload_budget (test_parallel.ParallelTests.test_lob_tables_use_smaller_batches_with_global_payload_budget) ... ok
+test_lost_coordinator_lock_is_detected (test_parallel.ParallelTests.test_lost_coordinator_lock_is_detected) ... ok
+test_many_small_tables_keep_connection_usage_bounded (test_parallel.ParallelTests.test_many_small_tables_keep_connection_usage_bounded) ... ok
+test_new_source_rows_do_not_change_the_shared_snapshot (test_parallel.ParallelTests.test_new_source_rows_do_not_change_the_shared_snapshot) ... ok
+test_one_failure_allows_inflight_table_to_finish_but_does_not_start_pending (test_parallel.ParallelTests.test_one_failure_allows_inflight_table_to_finish_but_does_not_start_pending) ... ok
+test_parallel_commit_reply_loss_is_reconciled_on_resume (test_parallel.ParallelTests.test_parallel_commit_reply_loss_is_reconciled_on_resume) ... ok
+test_resume_revalidates_completed_table_without_reloading_it (test_parallel.ParallelTests.test_resume_revalidates_completed_table_without_reloading_it) ... ok
+test_same_table_cannot_be_owned_by_two_connections (test_parallel.ParallelTests.test_same_table_cannot_be_owned_by_two_connections) ... ok
+test_text_primary_key_uses_table_transaction_and_resumes (test_parallel.ParallelTests.test_text_primary_key_uses_table_transaction_and_resumes) ... ok
+test_two_failures_are_aggregated_and_resume_has_no_duplicates (test_parallel.ParallelTests.test_two_failures_are_aggregated_and_resume_has_no_duplicates) ... ok
+test_uuid_key_is_copied_in_parallel_without_numeric_checkpoint (test_parallel.ParallelTests.test_uuid_key_is_copied_in_parallel_without_numeric_checkpoint) ... ok
+test_workers_use_distinct_connections_same_scn_and_coordinator_writes_reports (test_parallel.ParallelTests.test_workers_use_distinct_connections_same_scn_and_coordinator_writes_reports) ... ok
+test_fair_lanes_start_one_large_and_one_small_table (test_parallel.SchedulingTests.test_fair_lanes_start_one_large_and_one_small_table) ... ok
+test_global_connection_and_payload_limits (test_parallel.SchedulingTests.test_global_connection_and_payload_limits) ... ok
+test_rac_nodes_can_differ_but_database_cannot (test_parallel.SchedulingTests.test_rac_nodes_can_differ_but_database_cannot) ... ok
+test_partial_file_is_not_emitted_and_no_overwrite (test_enhancements.ConversionTests.test_partial_file_is_not_emitted_and_no_overwrite) ... blocked: C:\Users\GENIVA~2\AppData\Local\Temp\tmpuc18l2a3\out\conversion.json
+Bloqueado: Use uma nova pasta de saida; arquivos anteriores nao serao substituidos.
+ok
+test_select_view_and_block_procedural_dml_unknown (test_enhancements.ConversionTests.test_select_view_and_block_procedural_dml_unknown) ... ok
+test_composite_text_keys_unordered_and_exact_decimal (test_enhancements.DiagnosticTests.test_composite_text_keys_unordered_and_exact_decimal) ... ok
+test_disk_budget_and_sample_limit (test_enhancements.DiagnosticTests.test_disk_budget_and_sample_limit) ... ok
+test_ephemeral_key_hash_and_null_pk (test_enhancements.DiagnosticTests.test_ephemeral_key_hash_and_null_pk) ... ok
+test_live_query_uses_original_scn_filters_and_bounds (test_enhancements.DiagnosticTests.test_live_query_uses_original_scn_filters_and_bounds) ... ok
+test_missing_extra_and_changed_column_protected (test_enhancements.DiagnosticTests.test_missing_extra_and_changed_column_protected) ... ok
+test_no_key_and_duplicate_key (test_enhancements.DiagnosticTests.test_no_key_and_duplicate_key) ... ok
+test_reveal_keys_opt_in_not_values (test_enhancements.DiagnosticTests.test_reveal_keys_opt_in_not_values) ... ok
+test_row_limit_is_incomplete_and_cleans_disk (test_enhancements.DiagnosticTests.test_row_limit_is_incomplete_and_cleans_disk) ... ok
+test_validation_keeps_failure_and_writes_html_on_diagnostic_error (test_enhancements.DiagnosticTests.test_validation_keeps_failure_and_writes_html_on_diagnostic_error) ... ok
+test_bad_owner_never_queried (test_enhancements.InventoryTests.test_bad_owner_never_queried) ... ok
+test_classification_dependencies_and_dedup (test_enhancements.InventoryTests.test_classification_dependencies_and_dedup) ... ok
+test_html_csv_and_ids (test_enhancements.InventoryTests.test_html_csv_and_ids) ... ok
+test_permissions_and_truncation_are_not_empty_success (test_enhancements.InventoryTests.test_permissions_and_truncation_are_not_empty_success) ... ok
+test_bounds_are_filtered_at_original_scn (test_segments.RangeTests.test_bounds_are_filtered_at_original_scn) ... ok
+test_empty_tables_and_original_mode_on_resume (test_segments.RangeTests.test_empty_tables_and_original_mode_on_resume) ... ok
+test_external_change_and_mode_switch_blocked (test_segments.RangeTests.test_external_change_and_mode_switch_blocked) ... ok
+test_fail_and_resume_then_lost_commit_reply (test_segments.RangeTests.test_fail_and_resume_then_lost_commit_reply) ... ok
+test_integer_ranges_cover_38_digits_sparse_and_negative (test_segments.RangeTests.test_integer_ranges_cover_38_digits_sparse_and_negative) ... ok
+test_parallel_ranges_same_scn_no_overlap_bounded_connections (test_segments.RangeTests.test_parallel_ranges_same_scn_no_overlap_bounded_connections) ... ok
+test_reject_ineligible_before_destination_changes (test_segments.RangeTests.test_reject_ineligible_before_destination_changes) ... ok
+test_serial_segment_mode_uses_only_coordinator_pair (test_segments.RangeTests.test_serial_segment_mode_uses_only_coordinator_pair) ... ok
+test_aggregate_budget_cancellation_and_premature_end (test_lob_streaming.StreamTests.test_aggregate_budget_cancellation_and_premature_end) ... ok
+test_blob_uses_bounded_reads_and_fingerprint (test_lob_streaming.StreamTests.test_blob_uses_bounded_reads_and_fingerprint) ... ok
+test_cli_persists_lob_policy_only_during_assess (test_lob_streaming.StreamTests.test_cli_persists_lob_policy_only_during_assess) ... ok
+test_clob_nclob_unicode_offsets_and_split_surrogates (test_lob_streaming.StreamTests.test_clob_nclob_unicode_offsets_and_split_surrogates) ... ok
+test_connector_requires_tls_on_same_connection (test_lob_streaming.StreamTests.test_connector_requires_tls_on_same_connection) ... ok
+test_null_empty_and_incomplete_are_distinct (test_lob_streaming.StreamTests.test_null_empty_and_incomplete_are_distinct) ... ok
+test_plan_blocks_known_profile_above_effective_limit (test_lob_streaming.StreamTests.test_plan_blocks_known_profile_above_effective_limit) ... ok
+test_profile_distinguishes_bytes_and_character_units (test_lob_streaming.StreamTests.test_profile_distinguishes_bytes_and_character_units) ... ok
+test_real_connector_long_data_packet_loop_memory_is_bounded (test_lob_streaming.StreamTests.test_real_connector_long_data_packet_loop_memory_is_bounded) ... ok
+test_stream_policy_is_immutable_and_requires_numeric_pk (test_lob_streaming.StreamTests.test_stream_policy_is_immutable_and_requires_numeric_pk) ... ok
+test_before_commit_failure_rolls_back_data_and_checkpoint (test_lob_streaming.TransactionTests.test_before_commit_failure_rolls_back_data_and_checkpoint) ... ok
+test_changed_destination_lob_blocks_resume (test_lob_streaming.TransactionTests.test_changed_destination_lob_blocks_resume) ... ok
+test_complete_mixed_lobs_null_empty_verified_incrementally (test_lob_streaming.TransactionTests.test_complete_mixed_lobs_null_empty_verified_incrementally) ... ok
+test_corrupt_destination_detected_before_record_commit (test_lob_streaming.TransactionTests.test_corrupt_destination_detected_before_record_commit) ... ok
+test_mid_lob_disconnect_rolls_back_entire_record_then_resumes (test_lob_streaming.TransactionTests.test_mid_lob_disconnect_rolls_back_entire_record_then_resumes) ... ok
+test_packet_and_policy_limits_never_truncate (test_lob_streaming.TransactionTests.test_packet_and_policy_limits_never_truncate) ... ok
+test_snapshot_error_keeps_prior_row_and_never_retries_read_silently (test_lob_streaming.TransactionTests.test_snapshot_error_keeps_prior_row_and_never_retries_read_silently) ... ok
+test_streaming_diagnostic_locates_lob_difference_without_values (test_lob_streaming.TransactionTests.test_streaming_diagnostic_locates_lob_difference_without_values) ... ok
+test_unknown_commit_outcome_no_duplicate_on_resume (test_lob_streaming.TransactionTests.test_unknown_commit_outcome_no_duplicate_on_resume) ... ok
+
+----------------------------------------------------------------------
+Ran 125 tests in 6.427s
+
+OK
