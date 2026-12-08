@@ -59,5 +59,15 @@
     "passed": 9,
     "note": "Historical base-version evidence; overlaps original suite. New range regressions are included in the current offline count."
   },
-  "github_actions": "Workflow provided; remote execution not yet verified"
+  "github_actions": {
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": {
+      "ubuntu-latest": "success",
+      "windows-latest": "success"
+    },
+    "run_url": "https://github.com/genivas/data_utils/actions/runs/48062102132",
+    "tested_code_commit": "7aa971d1d6124322eb1641d4593b5bf219871f3b",
+    "real_database_integration": false
+  }
 }

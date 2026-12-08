@@ -81,10 +81,13 @@ Revisar nomes/schema/definer, dependencias, NULL/string vazia, concatenacao, dat
 
 ## Ainda pendente
 
-- Execucao nativa Linux/CI e homologacao com Oracle/MySQL reais.
+- Instalacao no servidor de origem/destino e homologacao com Oracle/MySQL reais.
 - Streaming de LOB muito grande com escrita MySQL validada e recuperacao transacional.
 - CDC com captura, transporte, sink MySQL, ordem transacional, replay e cutover.
 - Conversao procedural funcional, carga multi-owner e MySQL → Oracle.
 - Retomada por blocos para PK textual/composta e balanceamento dinamico de faixas.
 
 O uso de SQLGlot e registrado em requirements-sql.lock; o wheel original traz a licenca do projeto. As outras ferramentas da pesquisa foram referencias de arquitetura, nao codigo incorporado nem binarios distribuidos.
+
+
+Evidencia posterior de CI: testes offline em Ubuntu e Windows aprovados para o codigo `7aa971d`. Execucao: https://github.com/genivas/data_utils/actions/runs/48062102132. Isso nao comprova migracao com bancos reais nem instalacao no servidor do cliente.

@@ -1,6 +1,6 @@
 # Laboratório: instalação, diagnóstico e teste de migração
 
-Este roteiro prepara um teste **Oracle 19c+ → MySQL 8.0+/8.4**, offline e com bancos descartáveis. A instalação e os testes locais foram exercitados com Windows x64/Python 3.12. A conexão e a homologação Oracle/MySQL reais ainda dependem de endpoints, TLS e contas de laboratório fornecidos pelo operador. Para executar no servidor de origem, destino ou auxiliar Linux, siga LINUX.md. A execução nativa Linux ainda não foi homologada nesta máquina Windows.
+Este roteiro prepara um teste **Oracle 19c+ → MySQL 8.0+/8.4**, offline e com bancos descartáveis. A instalação e os testes locais foram exercitados com Windows x64/Python 3.12. A conexão e a homologação Oracle/MySQL reais ainda dependem de endpoints, TLS e contas de laboratório fornecidos pelo operador. Para executar no servidor de origem, destino ou auxiliar Linux, siga LINUX.md. Os testes offline Linux/Windows passaram no GitHub Actions; execução com bancos reais ainda precisa de homologação.
 
 ## 1. Instalar em ambiente isolado
 
@@ -94,4 +94,7 @@ Os dados e o journal são deixados no destino para inspeção. Nova rodada reque
 
 ## O que continua pendente
 
-Homologação dos endpoints reais (incluindo carga paralela); Linux; LOB arbitrariamente grande por streaming; migração reversa; CDC; conversão procedural e identity. O laboratório inicial testa somente o subconjunto implementado, com falhas e limites explícitos.
+Homologação dos endpoints reais (incluindo carga paralela e instalação no servidor Linux); LOB arbitrariamente grande por streaming; migração reversa; CDC; conversão procedural e identity. O laboratório inicial testa somente o subconjunto implementado, com falhas e limites explícitos.
+
+
+Evidencia posterior de CI: testes offline em Ubuntu e Windows aprovados para o codigo `7aa971d`. Execucao: https://github.com/genivas/data_utils/actions/runs/48062102132. Isso nao comprova migracao com bancos reais nem instalacao no servidor do cliente.

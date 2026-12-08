@@ -106,9 +106,12 @@ A homologação real permanece pendente até esse teste passar nos bancos/versio
 
 ## Executar no servidor Linux
 
-Veja [LINUX.md](LINUX.md) para instalação offline, configuração e testes no servidor Oracle, MySQL ou em um host auxiliar. O pacote inclui wheels Linux x86_64/CPython 3.12/glibc 2.28+ e Windows x64/CPython 3.12 em pastas separadas. Execução nativa Linux e homologação com bancos reais permanecem pendentes.
+Veja [LINUX.md](LINUX.md) para instalação offline, configuração e testes no servidor Oracle, MySQL ou em um host auxiliar. O pacote inclui wheels Linux x86_64/CPython 3.12/glibc 2.28+ e Windows x64/CPython 3.12 em pastas separadas. Testes offline Linux/Windows passaram no GitHub Actions; homologação com bancos reais permanece pendente.
 
 
 ## Incrementos de assessment, validacao e carga por faixas
 
 Veja [MELHORIAS_V3.md](MELHORIAS_V3.md): inventario com acoes por objeto, diagnostico protegido por PK/coluna, carga experimental por faixas de PK inteira, previa SQL Oracle/MySQL e workflow de testes Linux/Windows. O novo inventario nao amplia a carga para varios owners nem implementa CDC ou conversao completa de aplicacao.
+
+
+Evidencia posterior de CI: testes offline em Ubuntu e Windows aprovados para o codigo `7aa971d`. Execucao: https://github.com/genivas/data_utils/actions/runs/48062102132. Isso nao comprova migracao com bancos reais nem instalacao no servidor do cliente.

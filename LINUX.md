@@ -71,6 +71,9 @@ Para operacao manual por fases com outras tabelas, configure as variaveis de sen
 
 ## Evidencia e limites
 
-O pacote teve dependencias Linux resolvidas/baixadas para a plataforma declarada e scripts shell verificados. A maquina de preparacao e Windows: **instalacao e execucao nativas em Linux e migracao real Oracle/MySQL ainda nao foram homologadas**. Rode primeiro as duas baterias locais no servidor Linux e preserve os resultados. Sucesso dessas baterias nao comprova conexoes, TLS, retencao de UNDO ou desempenho real.
+O pacote teve dependencias Linux resolvidas/baixadas para a plataforma declarada e scripts shell verificados. A maquina de preparacao e Windows: **instalacao no servidor Oracle/MySQL e migracao real ainda nao foram homologadas**. Rode primeiro as duas baterias locais no servidor Linux e preserve os resultados. Sucesso dessas baterias nao comprova conexoes, TLS, retencao de UNDO ou desempenho real.
 
 Escopo atual: tabelas selecionadas de um owner Oracle para um database MySQL. Nao inclui MySQL para Oracle, CDC ou conversao completa de instancia/aplicacao.
+
+
+Evidencia posterior de CI: testes offline em Ubuntu e Windows aprovados para o codigo `7aa971d`. Execucao: https://github.com/genivas/data_utils/actions/runs/48062102132. Isso nao comprova migracao com bancos reais nem instalacao no servidor do cliente.
