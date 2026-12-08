@@ -23,7 +23,7 @@ def load_config(path, environ=None):
         raise MigrationError('Não foi possível ler o YAML; confira a estrutura sem expor credenciais.') from exc
     if not isinstance(cfg, dict):
         raise MigrationError('Configuração YAML exige um mapa na raiz.')
-    for key in ('oracle', 'mysql', 'migration', 'options', 'credentials'):
+    for key in ('oracle', 'mysql', 'migration', 'options', 'credentials', 'lab'):
         if key in cfg and not isinstance(cfg[key], dict):
             raise MigrationError('Seção YAML inválida: ' + key)
     oracle, mysql = cfg.get('oracle', {}), cfg.get('mysql', {})

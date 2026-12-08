@@ -2,6 +2,8 @@
 
 Atualização: interface `migration_tool.py` com YAML, comparação e HTML, filtros parametrizados, exclusões e RAW(16)→UUID. Veja [Integração migration_tool](INTEGRACAO_MIGRATION_TOOL.md) e [configuração de exemplo](config.example.yaml). A integração foi feita neste repositório; o arquivo original fornecido não foi alterado.
 
+**Comece pelo [roteiro de laboratório](LAB.md)**: instaladores Windows/Linux, dependências fixadas, `lab.py doctor`, `lab.py selftest`, fixtures ampliadas e teste de integração com evidências persistentes. A preparação local foi testada em ambiente isolado; homologação com bancos reais permanece pendente.
+
 Incremento local sobre `lzzgeo/data_utils`, em Python 3.11+, com referência conceitual ao projeto `e-dot/oracle2mysql`. Faz **cópia offline de tabelas selecionadas Oracle → MySQL**. Não implementa todo o prompt de migração bidirecional. Nenhuma migração real foi executada durante o desenvolvimento desta versão.
 
 ## Entregue

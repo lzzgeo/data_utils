@@ -22,3 +22,12 @@ A versão 2 foi publicada na branch `improve/assessment-safe-batches` de `geniva
 - Senhas em YAML ignoradas, preservando leitura por ambiente; exemplo sem credenciais reais.
 - SQL livre, truncate/delete de limpeza, INSERT IGNORE e paralelismo não homologado não foram herdados.
 - O arquivo original na pasta oramover permaneceu inalterado, conforme escolha do usuário.
+
+## Preparação para laboratório
+
+- Instaladores para .venv, lock de dependências e instruções de instalação por wheelhouse offline.
+- Doctor sem bancos ou conectado em modo somente leitura: configuração, drivers, decimais, identidade, metadados, SCN e destino vazio.
+- Verificação explícita do cipher TLS negociado no MySQL e timeouts de conexão/socket.
+- Executor separado de selftests e de integração real com confirmação de laboratório, leitura oculta de senhas e evidências preservadas.
+- Fixtures com PK/índice de nomes distintos, CLOB/BLOB, RAW(16), decimal exato e horários/microssegundos; scripts de privilégios para revisão/execução manual.
+- Bancos reais, instalação Linux e recuperação operacional no cliente não foram homologados por estes testes locais.

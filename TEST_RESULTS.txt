@@ -1,62 +1,6 @@
-test_arbitrary_sql_and_unbalanced_literals_are_rejected (test_tool_features.FeatureTests.test_arbitrary_sql_and_unbalanced_literals_are_rejected) ... ok
-test_case_preservation_is_a_plan_decision_not_a_global_change (test_tool_features.FeatureTests.test_case_preservation_is_a_plan_decision_not_a_global_change) ... ok
-test_delta_half_open_interval_and_absent_column_fail_closed (test_tool_features.FeatureTests.test_delta_half_open_interval_and_absent_column_fail_closed) ... ok
-test_filter_policy_change_invalidates_plan (test_tool_features.FeatureTests.test_filter_policy_change_invalidates_plan) ... ok
-test_filters_are_binds_combined_with_resume_key (test_tool_features.FeatureTests.test_filters_are_binds_combined_with_resume_key) ... ok
-test_frontend_dry_run_all_never_calls_engine (test_tool_features.FeatureTests.test_frontend_dry_run_all_never_calls_engine) ... ok
-test_frontend_stops_on_first_failed_phase (test_tool_features.FeatureTests.test_frontend_stops_on_first_failed_phase) ... ok
-test_html_escapes_values_and_has_no_import_side_effect (test_tool_features.FeatureTests.test_html_escapes_values_and_has_no_import_side_effect) ... ok
-test_include_exclude_and_missing_names (test_tool_features.FeatureTests.test_include_exclude_and_missing_names) ... ok
-test_live_comparison_only_reads_and_reports_limited_scope (test_tool_features.FeatureTests.test_live_comparison_only_reads_and_reports_limited_scope) ... ok
-test_quoted_text_is_a_value_never_sql (test_tool_features.FeatureTests.test_quoted_text_is_a_value_never_sql) ... ok
-test_report_command_is_local_without_connections (test_tool_features.FeatureTests.test_report_command_is_local_without_connections) ... ok
-test_unsafe_legacy_phases_and_parallel_are_explicitly_blocked (test_tool_features.FeatureTests.test_unsafe_legacy_phases_and_parallel_are_explicitly_blocked) ... Bloqueado: Fases isoladas apply/post-apply foram substituídas por migrate, que exige assessment/plano e executa a ordem correta.
-Bloqueado: Esta integração usa um worker com retomada transacional; configure parallel_tables: 1. Paralelismo de carga ainda não foi homologado.
-ok
-test_uuid_only_raw16_and_short_values_are_not_silently_accepted (test_tool_features.FeatureTests.test_uuid_only_raw16_and_short_values_are_not_silently_accepted) ... ok
-test_yaml_object_construction_is_rejected (test_tool_features.FeatureTests.test_yaml_object_construction_is_rejected) ... ok
-test_yaml_password_is_ignored_and_environment_wins (test_tool_features.FeatureTests.test_yaml_password_is_ignored_and_environment_wins) ... ok
+Isolated environment: Python 3.12.14 / Windows x64; requirements-lab.lock installed.
 test_digest_mismatch_rolls_back (test_migration.MigrationTests.test_digest_mismatch_rolls_back) ... ok
-test_dry_run_does_not_write_or_connect (test_migration.MigrationTests.test_dry_run_does_not_write_or_connect) ... ok
-test_failed_assessment_invalidates_old_success_without_leaking_driver_error (test_migration.MigrationTests.test_failed_assessment_invalidates_old_success_without_leaking_driver_error) ... Falha: Conferir conectividade, permissões e relatórios; valores de dados e mensagens brutas foram omitidos.
-ok
-test_failed_batch_rolls_back_and_never_commits (test_migration.MigrationTests.test_failed_batch_rolls_back_and_never_commits) ... ok
-test_identifiers_cannot_inject_sql (test_migration.MigrationTests.test_identifiers_cannot_inject_sql) ... ok
-test_multiset_digest_preserves_duplicates_and_precision (test_migration.MigrationTests.test_multiset_digest_preserves_duplicates_and_precision) ... ok
-test_nullable_is_not_inverted_and_no_drop (test_migration.MigrationTests.test_nullable_is_not_inverted_and_no_drop) ... ok
-test_number_precision_and_oracle_date_time_preserved (test_migration.MigrationTests.test_number_precision_and_oracle_date_time_preserved) ... ok
-test_plan_blocks_existing_tables_and_unsupported_objects (test_migration.MigrationTests.test_plan_blocks_existing_tables_and_unsupported_objects) ... ok
-test_success_commits_only_after_matching_content (test_migration.MigrationTests.test_success_commits_only_after_matching_content) ... ok
-test_unknown_assessment_and_stale_plan_rejected (test_migration.MigrationTests.test_unknown_assessment_and_stale_plan_rejected) ... ok
-test_advisory_lock_is_released_after_error (test_reliability.PlannerTests.test_advisory_lock_is_released_after_error) ... ok
-test_capacity_is_explicit_estimate_and_insufficient_space_blocks (test_reliability.PlannerTests.test_capacity_is_explicit_estimate_and_insufficient_space_blocks) ... ok
-test_endpoint_change_is_blocked_even_with_same_schema_and_version (test_reliability.PlannerTests.test_endpoint_change_is_blocked_even_with_same_schema_and_version) ... ok
-test_limits_are_by_bytes_not_only_rows (test_reliability.PlannerTests.test_limits_are_by_bytes_not_only_rows) ... ok
-test_pk_index_name_can_differ_from_constraint (test_reliability.PlannerTests.test_pk_index_name_can_differ_from_constraint) ... ok
-test_simple_defaults_are_converted_without_executing_expressions (test_reliability.PlannerTests.test_simple_defaults_are_converted_without_executing_expressions) ... ok
-test_snapshot_error_is_actionable_without_raw_message (test_reliability.PlannerTests.test_snapshot_error_is_actionable_without_raw_message) ... ok
-test_stats_change_does_not_masquerade_as_schema_change (test_reliability.PlannerTests.test_stats_change_does_not_masquerade_as_schema_change) ... ok
-test_unique_index_and_foreign_keys_are_staged_after_data (test_reliability.PlannerTests.test_unique_index_and_foreign_keys_are_staged_after_data) ... ok
-test_workspace_lock_blocks_second_writer_and_releases (test_reliability.PlannerTests.test_workspace_lock_blocks_second_writer_and_releases) ... ok
-test_checkpoint_failure_before_commit_rolls_back_rows_too (test_reliability.ReliableTests.test_checkpoint_failure_before_commit_rolls_back_rows_too) ... ok
-test_creating_with_ambiguous_ddl_never_blindly_retries (test_reliability.ReliableTests.test_creating_with_ambiguous_ddl_never_blindly_retries) ... ok
-test_no_numeric_key_rolls_back_whole_table_on_failure (test_reliability.ReliableTests.test_no_numeric_key_rolls_back_whole_table_on_failure) ... ok
-test_orchestrator_failure_resume_and_validation_reports (test_reliability.ReliableTests.test_orchestrator_failure_resume_and_validation_reports) ... ok
-test_schema_operation_with_uncertain_ddl_blocks_reexecution (test_reliability.ReliableTests.test_schema_operation_with_uncertain_ddl_blocks_reexecution) ... ok
-test_source_disconnect_resumes_at_durable_key_same_scn_no_duplicates (test_reliability.ReliableTests.test_source_disconnect_resumes_at_durable_key_same_scn_no_duplicates) ... ok
-test_target_tampering_blocks_resume_before_inserting (test_reliability.ReliableTests.test_target_tampering_blocks_resume_before_inserting) ... ok
-test_unknown_commit_outcome_reconciles_destination_journal (test_reliability.ReliableTests.test_unknown_commit_outcome_reconciles_destination_journal) ... ok
-test_uuid_conversion_is_applied_to_insert_and_expected_digest (test_reliability.ReliableTests.test_uuid_conversion_is_applied_to_insert_and_expected_digest) ... ok
-test_validation_rejects_different_server_before_reading_data (test_reliability.ReliableTests.test_validation_rejects_different_server_before_reading_data) ... ok
-test_disconnect_resume_and_validate_real_engines (test_integration.LiveIntegration.test_disconnect_resume_and_validate_real_engines) ... skipped 'Oracle/MySQL lab not explicitly configured; integration NOT executed'
-
-----------------------------------------------------------------------
-Ran 48 tests in 0.201s
-
-OK (skipped=1)
-Plano de fases: assess -> plan -> generate -> run -> validate. Nenhuma conexão ou gravação realizada.
-Concluído: report
-Assessment somente leitura de origem e destino; nenhum arquivo ou conexão criado em dry-run.
+test_dry_run_does_not_write_or_connect (test_migration.MigrationTests.test_dry_run_does_not_write_or_connect) ... Assessment somente leitura de origem e destino; nenhum arquivo ou conexão criado em dry-run.
 {
   "format": 1,
   "assessment_hash": "b0e10b60e5ef47174dfad675c53ebf040cb683d4618fbf44254d85805b0b7a3a",
@@ -107,3 +51,73 @@ Concluído: run
   ]
 }
 Concluído: validate
+ok
+test_failed_assessment_invalidates_old_success_without_leaking_driver_error (test_migration.MigrationTests.test_failed_assessment_invalidates_old_success_without_leaking_driver_error) ... Falha: Conferir conectividade, permissões e relatórios; valores de dados e mensagens brutas foram omitidos.
+ok
+test_failed_batch_rolls_back_and_never_commits (test_migration.MigrationTests.test_failed_batch_rolls_back_and_never_commits) ... ok
+test_identifiers_cannot_inject_sql (test_migration.MigrationTests.test_identifiers_cannot_inject_sql) ... ok
+test_multiset_digest_preserves_duplicates_and_precision (test_migration.MigrationTests.test_multiset_digest_preserves_duplicates_and_precision) ... ok
+test_nullable_is_not_inverted_and_no_drop (test_migration.MigrationTests.test_nullable_is_not_inverted_and_no_drop) ... ok
+test_number_precision_and_oracle_date_time_preserved (test_migration.MigrationTests.test_number_precision_and_oracle_date_time_preserved) ... ok
+test_plan_blocks_existing_tables_and_unsupported_objects (test_migration.MigrationTests.test_plan_blocks_existing_tables_and_unsupported_objects) ... ok
+test_success_commits_only_after_matching_content (test_migration.MigrationTests.test_success_commits_only_after_matching_content) ... ok
+test_unknown_assessment_and_stale_plan_rejected (test_migration.MigrationTests.test_unknown_assessment_and_stale_plan_rejected) ... ok
+test_advisory_lock_is_released_after_error (test_reliability.PlannerTests.test_advisory_lock_is_released_after_error) ... ok
+test_capacity_is_explicit_estimate_and_insufficient_space_blocks (test_reliability.PlannerTests.test_capacity_is_explicit_estimate_and_insufficient_space_blocks) ... ok
+test_endpoint_change_is_blocked_even_with_same_schema_and_version (test_reliability.PlannerTests.test_endpoint_change_is_blocked_even_with_same_schema_and_version) ... ok
+test_limits_are_by_bytes_not_only_rows (test_reliability.PlannerTests.test_limits_are_by_bytes_not_only_rows) ... ok
+test_pk_index_name_can_differ_from_constraint (test_reliability.PlannerTests.test_pk_index_name_can_differ_from_constraint) ... ok
+test_simple_defaults_are_converted_without_executing_expressions (test_reliability.PlannerTests.test_simple_defaults_are_converted_without_executing_expressions) ... ok
+test_snapshot_error_is_actionable_without_raw_message (test_reliability.PlannerTests.test_snapshot_error_is_actionable_without_raw_message) ... ok
+test_stats_change_does_not_masquerade_as_schema_change (test_reliability.PlannerTests.test_stats_change_does_not_masquerade_as_schema_change) ... ok
+test_unique_index_and_foreign_keys_are_staged_after_data (test_reliability.PlannerTests.test_unique_index_and_foreign_keys_are_staged_after_data) ... ok
+test_workspace_lock_blocks_second_writer_and_releases (test_reliability.PlannerTests.test_workspace_lock_blocks_second_writer_and_releases) ... ok
+test_checkpoint_failure_before_commit_rolls_back_rows_too (test_reliability.ReliableTests.test_checkpoint_failure_before_commit_rolls_back_rows_too) ... ok
+test_creating_with_ambiguous_ddl_never_blindly_retries (test_reliability.ReliableTests.test_creating_with_ambiguous_ddl_never_blindly_retries) ... ok
+test_no_numeric_key_rolls_back_whole_table_on_failure (test_reliability.ReliableTests.test_no_numeric_key_rolls_back_whole_table_on_failure) ... ok
+test_orchestrator_failure_resume_and_validation_reports (test_reliability.ReliableTests.test_orchestrator_failure_resume_and_validation_reports) ... ok
+test_schema_operation_with_uncertain_ddl_blocks_reexecution (test_reliability.ReliableTests.test_schema_operation_with_uncertain_ddl_blocks_reexecution) ... ok
+test_source_disconnect_resumes_at_durable_key_same_scn_no_duplicates (test_reliability.ReliableTests.test_source_disconnect_resumes_at_durable_key_same_scn_no_duplicates) ... ok
+test_target_tampering_blocks_resume_before_inserting (test_reliability.ReliableTests.test_target_tampering_blocks_resume_before_inserting) ... ok
+test_unknown_commit_outcome_reconciles_destination_journal (test_reliability.ReliableTests.test_unknown_commit_outcome_reconciles_destination_journal) ... ok
+test_uuid_conversion_is_applied_to_insert_and_expected_digest (test_reliability.ReliableTests.test_uuid_conversion_is_applied_to_insert_and_expected_digest) ... ok
+test_validation_rejects_different_server_before_reading_data (test_reliability.ReliableTests.test_validation_rejects_different_server_before_reading_data) ... ok
+test_arbitrary_sql_and_unbalanced_literals_are_rejected (test_tool_features.FeatureTests.test_arbitrary_sql_and_unbalanced_literals_are_rejected) ... ok
+test_case_preservation_is_a_plan_decision_not_a_global_change (test_tool_features.FeatureTests.test_case_preservation_is_a_plan_decision_not_a_global_change) ... ok
+test_delta_half_open_interval_and_absent_column_fail_closed (test_tool_features.FeatureTests.test_delta_half_open_interval_and_absent_column_fail_closed) ... ok
+test_filter_policy_change_invalidates_plan (test_tool_features.FeatureTests.test_filter_policy_change_invalidates_plan) ... ok
+test_filters_are_binds_combined_with_resume_key (test_tool_features.FeatureTests.test_filters_are_binds_combined_with_resume_key) ... ok
+test_frontend_dry_run_all_never_calls_engine (test_tool_features.FeatureTests.test_frontend_dry_run_all_never_calls_engine) ... Plano de fases: assess -> plan -> generate -> run -> validate. Nenhuma conexão ou gravação realizada.
+ok
+test_frontend_stops_on_first_failed_phase (test_tool_features.FeatureTests.test_frontend_stops_on_first_failed_phase) ... ok
+test_html_escapes_values_and_has_no_import_side_effect (test_tool_features.FeatureTests.test_html_escapes_values_and_has_no_import_side_effect) ... ok
+test_include_exclude_and_missing_names (test_tool_features.FeatureTests.test_include_exclude_and_missing_names) ... ok
+test_live_comparison_only_reads_and_reports_limited_scope (test_tool_features.FeatureTests.test_live_comparison_only_reads_and_reports_limited_scope) ... ok
+test_quoted_text_is_a_value_never_sql (test_tool_features.FeatureTests.test_quoted_text_is_a_value_never_sql) ... ok
+test_report_command_is_local_without_connections (test_tool_features.FeatureTests.test_report_command_is_local_without_connections) ... Concluído: report
+ok
+test_unsafe_legacy_phases_and_parallel_are_explicitly_blocked (test_tool_features.FeatureTests.test_unsafe_legacy_phases_and_parallel_are_explicitly_blocked) ... Bloqueado: Fases isoladas apply/post-apply foram substituídas por migrate, que exige assessment/plano e executa a ordem correta.
+Bloqueado: Esta integração usa um worker com retomada transacional; configure parallel_tables: 1. Paralelismo de carga ainda não foi homologado.
+ok
+test_uuid_only_raw16_and_short_values_are_not_silently_accepted (test_tool_features.FeatureTests.test_uuid_only_raw16_and_short_values_are_not_silently_accepted) ... ok
+test_yaml_object_construction_is_rejected (test_tool_features.FeatureTests.test_yaml_object_construction_is_rejected) ... ok
+test_yaml_password_is_ignored_and_environment_wins (test_tool_features.FeatureTests.test_yaml_password_is_ignored_and_environment_wins) ... ok
+test_connected_doctor_profiles_support_without_writing (test_lab.LabTests.test_connected_doctor_profiles_support_without_writing) ... ok
+test_connected_doctor_requires_config (test_lab.LabTests.test_connected_doctor_requires_config) ... ok
+test_live_run_preserves_work_directory_and_uses_configured_tables (test_lab.LabTests.test_live_run_preserves_work_directory_and_uses_configured_tables) ... {"pass_": true}
+ok
+test_live_run_rejects_non_lab_database (test_lab.LabTests.test_live_run_rejects_non_lab_database) ... {"pass": false, "error_type": "MigrationError", "hint": "Database de laboratorio deve comecar com migrator_lab."}
+ok
+test_live_run_requires_explicit_confirmation (test_lab.LabTests.test_live_run_requires_explicit_confirmation) ... {"pass": false, "error_type": "MigrationError", "hint": "Integracao real exige --config e --confirm-lab; use somente schemas descartaveis."}
+ok
+test_missing_configuration_values_are_named_without_values (test_lab.LabTests.test_missing_configuration_values_are_named_without_values) ... ok
+test_mysql_plaintext_fallback_is_rejected (test_lab.LabTests.test_mysql_plaintext_fallback_is_rejected) ... ok
+test_offline_doctor_does_not_connect (test_lab.LabTests.test_offline_doctor_does_not_connect) ... ok
+test_selftest_never_imports_live_suite (test_lab.LabTests.test_selftest_never_imports_live_suite) ... ok
+
+----------------------------------------------------------------------
+Ran 56 tests in 0.322s
+
+OK
+
+Real Oracle/MySQL integration: NOT EXECUTED; laboratory not configured.

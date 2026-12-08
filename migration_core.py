@@ -112,15 +112,20 @@ def connections():
     oracledb.defaults.fetch_decimals = True
     oracledb.defaults.fetch_lobs = True
     with closing(oracledb.connect(user=required("ORA_USER"), password=required("ORA_PASSWORD"),
-                                  dsn=required("ORA_DSN"))) as source:
+                                  dsn=required("ORA_DSN"), tcp_connect_timeout=10)) as source:
         with closing(pymysql.connect(host=required("MYSQL_HOST"),
                      port=int(os.environ.get("MYSQL_PORT", "3306")),
                      user=required("MYSQL_USER"), password=required("MYSQL_PASSWORD"),
                      database=required("MYSQL_DATABASE"), charset="utf8mb4", autocommit=False,
+                     connect_timeout=10, read_timeout=60, write_timeout=60,
                      ssl_ca=required("MYSQL_SSL_CA"), ssl_verify_cert=True,
                      ssl_verify_identity=True)) as target:
             # Local configuration only. No global/system parameter changes.
             with target.cursor() as cur:
+                cur.execute("SHOW SESSION STATUS LIKE 'Ssl_cipher'")
+                cipher = cur.fetchone()
+                if not cipher or not cipher[1]:
+                    raise MigrationError('A sessão MySQL não negociou TLS; conexão recusada.')
                 cur.execute("SET SESSION sql_mode = 'STRICT_ALL_TABLES,NO_ZERO_DATE,NO_ZERO_IN_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'")
             yield source, target
 

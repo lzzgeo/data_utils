@@ -1,7 +1,7 @@
 """Opt-in destructive-to-EMPTY-lab-target integration test. Never enabled by default.
 Source fixtures must already exist; this test does not provision or clean databases.
 """
-from contextlib import contextmanager
+from contextlib import nullcontext
 import json
 import os
 from pathlib import Path
@@ -21,9 +21,13 @@ class LiveIntegration(unittest.TestCase):
         tables = os.environ['MIGRATOR_LAB_TABLES']
         target_schema = os.environ['MYSQL_DATABASE']
         self.assertTrue(target_schema.lower().startswith('migrator_lab'), 'Use a dedicated migrator_lab* database')
-        with tempfile.TemporaryDirectory() as tmp:
+        configured_work = os.environ.get('MIGRATOR_LAB_WORK_DIR')
+        with (nullcontext(configured_work) if configured_work else tempfile.TemporaryDirectory()) as tmp:
             common = ['--work-dir', tmp]
-            self.assertEqual(m.main(['assess', '--owner', owner, '--tables', tables, '--profile'] + common), 0)
+            selection = ['--rawtochar', 'Y'] if os.environ.get('MIGRATOR_LAB_RAW_UUID') == '1' else []
+            if os.environ.get('MIGRATOR_LAB_ALLOW_CASE_FOLDING') == '1':
+                selection.append('--allow-case-folding')
+            self.assertEqual(m.main(['assess', '--owner', owner, '--tables', tables, '--profile'] + selection + common), 0)
             self.assertEqual(m.main(['plan'] + common), 0)
             self.assertEqual(m.main(['generate'] + common), 0)
             original = r.copy_table

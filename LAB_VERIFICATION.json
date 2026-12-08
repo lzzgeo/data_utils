@@ -1,0 +1,51 @@
+{
+  "runtime": {
+    "checked_at": "2026-12-08T00:13:20.592536+00:00",
+    "checks": [
+      {
+        "name": "python_3_11_plus",
+        "pass_": true,
+        "version": "3.12.14"
+      },
+      {
+        "name": "oracledb",
+        "pass_": true,
+        "version": "4.0.2"
+      },
+      {
+        "name": "decimal_fetch_support",
+        "pass_": true
+      },
+      {
+        "name": "PyMySQL",
+        "pass_": true,
+        "version": "1.2.4"
+      },
+      {
+        "name": "PyYAML",
+        "pass_": true,
+        "version": "6.0.4"
+      }
+    ],
+    "connection_tested": false,
+    "database_writes_tested": false,
+    "scope": "runtime_only",
+    "pass": true,
+    "next_step": "Configure e execute o preflight conectado; bancos nao foram testados."
+  },
+  "offline": {
+    "at": "2026-12-08T00:14:50.714032+00:00",
+    "mode": "offline_selftest",
+    "tests": 56,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "pass_": true,
+    "live_suite_requested": false,
+    "real_database_integration_passed": false
+  },
+  "real_database_integration": "NOT EXECUTED: no lab endpoints configured",
+  "pip_check": "No broken requirements found",
+  "windows_setup_script": "executed successfully",
+  "linux_setup_script": "provided; not executed on this host"
+}
